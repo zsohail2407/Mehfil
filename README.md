@@ -10,7 +10,9 @@ The original proposal is in [docs/Mehfil_DSA_Final_Project_Proposal.pdf](docs/Me
 
 The backend is a C++17 program. It runs a small web server, keeps everything in memory using data structures we wrote ourselves, and saves data to binary files in `data/`. The frontend is plain HTML, CSS and JavaScript, and the same C++ program serves it. Pages check the server every second or so for changes, which is how updates show up for everyone in a group.
 
-The only code we didn't write is `third_party/httplib.h`, which handles the HTTP part.
+Places and travel times come from the Google APIs, which only the C++ server calls. The map is a real Google map styled to match Mehfil. If Google isn't available, Mehfil switches to our own Lahore graph and runs Dijkstra on it, so it still works offline.
+
+The only code we didn't write is `third_party/httplib.h`, which handles HTTP, and OpenSSL, which it uses for the HTTPS calls to Google.
 
 There's more detail in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -19,19 +21,21 @@ There's more detail in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - `src/ds/` our 15 data structures
 - `src/algo/` algorithms built on top of them (fair spot, free time, settle-up, debt cycles, bill split)
 - `src/models/` the structs we save to the binary files
+- `src/google/` talking to Google (places import, travel times with the offline fallback)
 - `src/storage/` reading and writing the binary files, the event log and the archive
 - `src/services/` the actual features (login, groups, expenses, etc.)
 - `src/server/` the web server and routes
 - `src/utils/` small helpers (hashing, JSON, dates)
 - `web/` the frontend
 - `tests/` tests for the data structures
-- `seed/` starting data (Lahore areas, places, demo users) loaded on the first run
+- `seed/` our own Lahore area graph and the demo users, loaded on the first run
+- `config/` where the Google keys go (the keys file itself isn't in git)
 - `data/` where the server saves its files (not in git)
 - `docs/` everything else we wrote down
 
 ## Building
 
-First download `httplib.h` (see [third_party/README.md](third_party/README.md)).
+First download `httplib.h` and install OpenSSL (see [third_party/README.md](third_party/README.md)), and put the Google keys in `config/keys.txt` (see [config/README.md](config/README.md)). Without the keys it still runs, just in offline mode.
 
 In Visual Studio 2022, go to File > Open > Folder and pick this folder. It picks up `CMakeLists.txt` on its own, and then you can run `mehfil.exe`.
 

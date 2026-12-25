@@ -12,8 +12,15 @@ list(REMOVE_ITEM MEHFIL_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp)
 
 add_library(mehfil_core STATIC ${MEHFIL_SOURCES})
 if (WIN32)
-    target_link_libraries(mehfil_core PUBLIC ws2_32)   # sockets for cpp-httplib
+    target_link_libraries(mehfil_core PUBLIC ws2_32 crypt32)   # sockets + certificates for cpp-httplib
 endif()
+
+# OpenSSL lets cpp-httplib make HTTPS calls to the Google APIs.
+# If CMake can't find it, set OPENSSL_ROOT_DIR to where OpenSSL is installed,
+# e.g. cmake -S . -B build -DOPENSSL_ROOT_DIR="C:/Program Files/OpenSSL-Win64"
+find_package(OpenSSL REQUIRED)
+target_compile_definitions(mehfil_core PUBLIC CPPHTTPLIB_OPENSSL_SUPPORT)
+target_link_libraries(mehfil_core PUBLIC OpenSSL::SSL OpenSSL::Crypto)
 
 add_executable(mehfil src/main.cpp)
 target_link_libraries(mehfil PRIVATE mehfil_core)

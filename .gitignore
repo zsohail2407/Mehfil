@@ -23,3 +23,6 @@ data/*.idx
 # OS
 Thumbs.db
 .DS_Store
+
+# Google API keys (never commit these)
+config/keys.txt
