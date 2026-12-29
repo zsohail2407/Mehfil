@@ -27,7 +27,7 @@ Each part only uses the parts below it. src/ds/ doesn't depend on anything else 
 
 ### 2. Google
 
-Only the C++ server talks to Google, through src/google/GoogleClient. It reads the keys from config/keys.txt, makes the HTTPS call (cpp-httplib with OpenSSL) and counts the calls, so the admin's daily limit works.
+Only the C++ server talks to Google, through src/google/GoogleClient. It reads the keys from config/keys.txt, makes the HTTPS call (cpp-httplib with OpenSSL), reads Google's reply with nlohmann/json and counts the calls, so the admin's daily limit works.
 
 **PlacesImporter** pulls Lahore cafes and restaurants from the Places API once and saves them in places.bin. One Google search only returns about 20 places, so it searches around the centre of each of our areas and skips places it has already seen. Each place gets matched to its nearest area. It runs on the first start and when the admin presses refresh. After that, search, the BST and the AVL tree all work on the saved places.
 
@@ -68,5 +68,5 @@ cpp-httplib handles each request on its own thread. To keep that safe, every cha
 - **Time:** stored in Unix seconds
 - **Location:** users only give a home area, never their exact location. Travel times are worked out from the centre of the area.
 - **Budgets:** private. The server uses them to filter places but never shows anyone else's.
-- **Passwords:** stored as a SHA-256 hash of a random salt plus the password
+- **Passwords:** stored as a SHA-256 hash of a random salt plus the password (OpenSSL's SHA-256)
 - **Google keys:** the server key never leaves the server, and the browser key is restricted to our site in Google Cloud

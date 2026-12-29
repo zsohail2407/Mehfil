@@ -20,13 +20,17 @@ This document covers:
 
 **cpp-httplib for the server.** It's one header file in third_party/, so nobody has to install anything and we can spend our time on the DSA parts. With OpenSSL linked in, it also makes the HTTPS calls to Google.
 
+**OpenSSL for password hashing.** We're linking OpenSSL for the Google calls anyway, and it already has SHA-256. SHA-256 isn't one of the 15 checklist structures, so using the library costs no marks and saves writing about 120 lines of bit operations from the spec. src/utils/Sha256 just wraps the OpenSSL function so the rest of the code doesn't depend on OpenSSL directly.
+
+**nlohmann/json for reading Google's replies.** It's one header file in third_party/, like httplib.h. Reading Google's JSON by hand in C++ would be the hardest part of the Google client, and JSON parsing isn't a checklist structure either. We still write our own JSON for our replies to the browser, since that part is simple.
+
 **One file per structure or feature.** We kept the bigger layout even though there are a lot of files. It's easier to find things and explain them in the viva, and we're less likely to edit the same file at the same time.
 
 ### 2. How the backend and frontend talk
 
 **Polling for live updates.** Every group has a version number that goes up whenever something changes, and each page checks it about every 1.5 seconds. WebSockets would feel more real-time, but they're a lot harder in C++, and polling looks live enough in a demo.
 
-**Form fields in, JSON out.** The browser sends form fields and the server replies with JSON. The only JSON the C++ side has to read is what comes back from Google.
+**Form fields in, JSON out.** The browser sends form fields and the server replies with JSON. The only JSON the C++ side has to read is what comes back from Google, and nlohmann/json does that.
 
 **Money and time.** Money is stored in paisa as whole numbers and time as Unix seconds. With no decimals, balances always add up exactly.
 

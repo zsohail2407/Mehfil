@@ -14,9 +14,21 @@ curl -L -o third_party/httplib.h https://raw.githubusercontent.com/yhirose/cpp-h
 
 Or open that link in a browser and save the page as `httplib.h` here. Then commit it, so we're both on the same version.
 
+## json.hpp
+
+From [nlohmann/json](https://github.com/nlohmann/json) (MIT licence). We only use it to read the JSON that comes back from Google in src/google/GoogleClient. Our own replies to the browser are written by src/utils/Json, so this doesn't replace any of our code.
+
+Download it into this folder the same way as httplib.h (P0-1):
+
+```bash
+curl -L -o third_party/json.hpp https://github.com/nlohmann/json/releases/latest/download/json.hpp
+```
+
+Then commit it.
+
 ## OpenSSL
 
-Google only accepts HTTPS, so cpp-httplib needs OpenSSL. It doesn't go in this folder. Each of us installs it on our own laptop (P0-6).
+Google only accepts HTTPS, so cpp-httplib needs OpenSSL. We also use its SHA-256 function for hashing passwords. It doesn't go in this folder. Each of us installs it on our own laptop (P0-6).
 
 The easiest way on Windows is the "Win64 OpenSSL" installer from slproweb.com. Get the full version, not "Light", because Light doesn't include the files needed for compiling. It installs to `C:\Program Files\OpenSSL-Win64` by default, which is where `CMakeLists.txt` and `build.bat` look for it. If you put it somewhere else, see the comments in those two files.
 
