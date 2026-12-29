@@ -1,0 +1,29 @@
+#include "TestFramework.h"
+
+int failedChecks=0;
+
+void check(bool condition, string name)
+{
+    if(condition)
+    {
+        cout<<"PASS "<<name<<endl;
+    }
+    else
+    {
+        cout<<"FAIL "<<name<<endl;
+        failedChecks++;
+    }
+}
+
+void testHeap();
+
+int main()
+{
+    testHeap();
+    cout<<endl<<"Failed checks: "<<failedChecks<<endl;
+    if(failedChecks==0)
+    {
+        return 0;
+    }
+    return 1;
+}
