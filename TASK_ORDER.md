@@ -34,18 +34,21 @@ A lot of things depend on a few early tasks, so these go first:
 
 - Zoha: ZO-1 (dynamic array) and ZO-2 (heap). Zainab needs the heap for settle-up and Huffman, and Dijkstra needs it too.
 - Zainab: ZA-1 (hash table), ZA-5 (storage), ZA-6 (server core) and ZA-18 (Google client). Every endpoint needs the first three, and the places import and travel times need the Google client.
-- Both: P0-6 (OpenSSL and Google keys). Nothing that talks to Google works without it.
+- Both: P0-6 (OpenSSL and Google keys) and P0-7 (instructor's OK). Nothing that talks to Google works without the keys, and there's no point building it if the instructor says no.
 
 ## Phase 0: setup (together)
 
 | | Task | Who | Needs | Files |
 |---|---|---|---|---|
-| [ ] P0-1 | Download `httplib.h` into `third_party/` and commit it | Zoha | | `third_party/` |
+| [ ] P0-1 | Download `httplib.h` and `json.hpp` into `third_party/` and commit them (see `third_party/README.md`) | Zoha | | `third_party/` |
 | [ ] P0-2 | Make sure the empty project builds for both of us | Both | P0-1, P0-6 | `CMakeLists.txt`, `build.bat` |
 | [ ] P0-3 | Go through API.md and the fields in FILE_FORMATS.md together, change what we want, then leave them alone | Both | | `docs/API.md`, `src/models/` |
 | [ ] P0-4 | Make our Lahore area graph for offline mode (30 to 40 areas, travel minutes between neighbouring areas). The area coordinates can come from Google Geocoding. See `seed/README.md`. | Zoha | | `seed/areas.csv`, `seed/area_edges.csv` |
 | [ ] P0-5 | Pick the colours, fonts and page layout, and make the map style in Google Cloud to match. Write it in DECISIONS.md. | Zoha | P0-6 | `docs/DECISIONS.md` |
 | [ ] P0-6 | Install OpenSSL on both laptops. Set up a Google Cloud project with billing, turn on Places, Geocoding, Routes and Maps JavaScript, make the server key, browser key and map ID, and put them in `config/keys.txt`. See `config/README.md`. | Both (one Google project, shared keys) | | `config/` |
+| [ ] P0-7 | Ask our instructor to OK using Google, since the proposal describes our own graph. Do this before building anything Google-related. | Both | | |
+| [ ] P0-8 | Agree how Google's data turns into ours: price level (1 to 4) into a rupee avgCost for budgets, Google place types into our vibe and category, and what we do about the prayer tag. Write it in DECISIONS.md. | Zoha (Zainab gives input) | | `docs/DECISIONS.md` |
+| [ ] P0-9 | Decide where the admin key is kept (for example an `ADMIN_KEY` line in `config/keys.txt`) and write it in DECISIONS.md and `config/README.md` | Zainab | | `docs/DECISIONS.md`, `config/README.md` |
 
 ## Phase 1: data structures and basics
 
@@ -70,7 +73,7 @@ Zainab
 | [ ] ZA-4 | Linked list and circular linked list | | `src/ds/LinkedList.h`, `CircularLinkedList.h` | `tests/test_linear.cpp` |
 | [ ] ZA-5 | Storage: binary files with the MHFL header, the event log, loading everything at start-up, `main.cpp` | ZO-1, P0-3 | `src/storage/*`, `src/main.cpp` | save, restart, check it's still there |
 | [ ] ZA-6 | Server core: start the server, serve `web/`, write JSON, login check helpers, string and time helpers, lock mode check, `App.h` | P0-2 | `src/server/Server.*`, `src/server/routes/RouteHelpers.*`, `src/utils/*`, `src/services/App.h`, `Result.h` | open localhost:8080 |
-| [ ] ZA-18 | Google client: read `config/keys.txt`, make HTTPS calls to Google, read the JSON that comes back, count calls per day for the admin limit, and report "offline" if there's no internet or no key | ZA-6, P0-6 | `src/google/GoogleClient.*` | `tests/test_google.cpp` (one real call, one with no key) |
+| [ ] ZA-18 | Google client: read `config/keys.txt`, make HTTPS calls to Google, read the JSON that comes back with nlohmann/json, count calls per day for the admin limit, and report "offline" if there's no internet or no key | ZA-6, P0-6 | `src/google/GoogleClient.*` | `tests/test_google.cpp` (one real call, one with no key) |
 
 ## Phase 2: first features
 
@@ -78,20 +81,20 @@ Zoha
 
 | | Task | Needs | Files |
 |---|---|---|---|
-| [ ] ZO-11 | Places import: pull Lahore cafes and restaurants from the Places API, keep name, location, Google rating, price level and tags (veg, outdoor, parking, good for kids), match each place to its nearest area, save to `places.bin`. Run on first start and from the admin page. | ZA-5, ZA-18 | `src/google/PlacesImporter.*` |
+| [ ] ZO-11 | Places import: pull Lahore cafes and restaurants from the Places API (searching around each area's centre, since one search only returns about 20 places, and skipping repeats), keep name, location, Google rating, price level and tags (veg, outdoor, parking, good for kids), turn price level and place type into avgCost, vibe and category as agreed in P0-8, match each place to its nearest area, save to `places.bin`. Run on first start and from the admin page. | ZA-5, ZA-18, P0-8 | `src/google/PlacesImporter.*` |
 | [ ] ZO-12 | Travel times: ask the Routes API for each friend's travel time to each candidate place, keep answers in a hash table and `travel_cache.bin` so we don't pay twice. If Google isn't available, use Dijkstra on our own graph instead. | ZO-4, ZA-1, ZA-18 | `src/google/TravelTimes.*`, `src/models/TravelCacheEntry.h` |
 | [ ] ZO-7 | Places: BST search with autocomplete, AVL leaderboard, ratings, tags, building the offline city graph, loading areas from `seed/`, place routes | ZO-1, ZO-4, ZA-1, ZA-5, ZO-11 | `src/ds/BST.*`, `src/ds/AVLTree.*`, `src/services/PlaceService.*`, `src/storage/Seeder.*`, `src/server/routes/PlaceRoutes.cpp` |
 | [ ] ZO-8 | Fair spot finder: shortest longest-trip using the travel times from ZO-12, vibe, budget and tag filters, "somewhere new" with the Bloom filter, ranking with merge sort, private budgets, plan routes. Tells the frontend whether the times came from Google or from our graph. | ZO-3, ZO-5, ZO-7, ZO-12 | `src/algo/FairSpotFinder.*`, `src/services/PlanningService.*`, `src/server/routes/PlanRoutes.cpp` |
 | [ ] ZO-9 | When is everyone free: sort, merge intervals, find the overlap | ZO-3 | `src/algo/FreeTimeFinder.*` |
 | [ ] FE-2 | Login, sign up, and the dashboard (my groups, create a group, join with a code) | FE-1 | `web/index.html`, `web/dashboard.html`, `web/js/auth.js`, `web/js/dashboard.js` |
 | [ ] FE-3 | Group page (header, invite code, tabs, live refresh) and the Plan tab (budget, filters, suggestions, free time) | FE-1, ZO-8 | `web/group.html`, `web/js/group.js`, `web/js/plan.js` |
-| [ ] FE-4 | Styled Google map: our map style, our own HTML/CSS markers for friends and spots, coloured routes from each friend to the chosen spot. Gets the browser key and map ID from `/api/maps/config`. | FE-3, ZO-8, P0-5 | `web/js/map.js`, `src/server/routes/MapRoutes.cpp` |
+| [ ] FE-4 | Styled Google map: our map style, our own HTML/CSS markers for friends and spots, coloured routes from each friend to the chosen spot (straight lines, unless we decide to pay for real road routes, see DECISIONS.md). Gets the browser key and map ID from `/api/maps/config`. | FE-3, ZO-8, P0-5 | `web/js/map.js`, `src/server/routes/MapRoutes.cpp` |
 
 Zainab
 
 | | Task | Needs | Files |
 |---|---|---|---|
-| [ ] ZA-7 | Login: SHA-256 with salt, sign up, log in, log out, sessions in a hash table, list of areas | ZA-1, ZA-5, ZA-6 | `src/utils/Sha256.*`, `src/services/AuthService.*`, `src/server/routes/AuthRoutes.cpp` |
+| [ ] ZA-7 | Login: SHA-256 with salt (OpenSSL's SHA-256, wrapped in `src/utils/Sha256`), sign up, log in, log out, sessions in a hash table, list of areas | ZA-1, ZA-5, ZA-6 | `src/utils/Sha256.*`, `src/services/AuthService.*`, `src/server/routes/AuthRoutes.cpp` |
 | [ ] ZA-8 | Groups: create, invite codes, join, leave, limits from the config | ZA-7 | `src/services/GroupService.*`, `src/server/routes/GroupRoutes.cpp` |
 | [ ] ZA-9 | Expenses: splitting by item (with tax and tip) or equally among whoever was there, editing as a new version (linked list), undo within the time limit (stack), duplicate warning (Bloom filter then hash table) | ZA-2, ZA-4, ZO-5, ZA-8 | `src/algo/BillSplitter.*`, `src/services/ExpenseService.*`, `src/server/routes/ExpenseRoutes.cpp` |
 | [ ] ZA-10 | Live updates: a version number per group and the `/updates` route, plus the request queue worker (circular queue) | ZA-3, ZA-6 | `src/services/UpdateTracker.*`, `src/services/RequestQueue.*` |
@@ -120,7 +123,7 @@ Zainab
 | [ ] ZA-12 | Nudges, limited to X per Y hours on the server | ZA-11, ZA-15 | `src/services/SettlementService.*` |
 | [ ] ZA-13 | Huffman coding and `archive.huf` | ZO-2 | `src/ds/Huffman.*`, `src/storage/Archive.*` |
 | [ ] ZA-14 | Chat: sending, receiving, archiving old messages | ZA-10, ZA-13 | `src/services/ChatService.*`, `src/server/routes/ChatRoutes.cpp` |
-| [ ] ZA-15 | Admin: `config.bin`, GET and PUT `/admin/config`, lock modes, the Google settings (on/off, daily call limit), the refresh-places route | ZA-5, ZA-6, ZO-11 | `src/services/AdminService.*`, `src/server/routes/AdminRoutes.cpp` |
+| [ ] ZA-15 | Admin: `config.bin`, GET and PUT `/admin/config`, lock modes, the Google settings (on/off, daily call limit), the refresh-places route, checking the admin key | ZA-5, ZA-6, ZO-11, P0-9 | `src/services/AdminService.*`, `src/server/routes/AdminRoutes.cpp` |
 | [ ] ZA-16 | Skip list, and hangouts: creating them, reached home, treat turn (circular linked list), timeline, balances on a past date, Wrapped stats | ZA-4, ZA-11 | `src/ds/SkipList.h`, `src/services/HangoutService.*`, `src/server/routes/HangoutRoutes.cpp` |
 | [ ] ZA-17 | Category tree (Food, Cafe, Dessert and so on) and spending per category with postorder | ZO-1, ZA-9 | `src/ds/CategoryTree.*`, `src/server/routes/ExpenseRoutes.cpp` |
 
@@ -128,7 +131,7 @@ Zainab
 
 | | Task | Who |
 |---|---|---|
-| [ ] P4-1 | Restart the server and check everything comes back. Add the demo users. | Zainab |
+| [ ] P4-1 | Restart the server and check everything comes back. Add the demo users (in `src/storage/Seeder`, after Zoha's area-loading part from ZO-7 is merged, since it's the same file). | Zainab |
 | [ ] P4-2 | All tests pass | Both |
 | [ ] P4-3 | Go through [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) twice, on a laptop and on a phone, once with Google on and once with it switched off | Both |
 | [ ] P4-4 | Frontend cleanup: empty screens, loading, error messages, phone layout | Zoha |

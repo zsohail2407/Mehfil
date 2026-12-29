@@ -80,4 +80,5 @@ See config/README.md.
 - **Deadline:** TASK_ORDER.md still says Sunday 20 December
 - **Google data to our fields:** Google gives a price level (1 to 4) but not a cost in rupees, and gives place types (cafe, bakery, fine dining and so on) instead of our vibes and categories. We need to agree on how those turn into our avgCost, vibe and category, otherwise the budget filter and spending per category won't work.
 - **Admin key:** the admin routes ask for an adminKey, but we haven't said where it's kept. One option is an ADMIN_KEY line in config/keys.txt.
+- **Routes on the map:** straight lines from each friend to the spot are free and easy. Real road routes need one extra Google call per friend (the travel time request doesn't return the route shape), so they cost more and add work to the map.
 - **Storing Google data:** Google's terms limit how long we can keep some place details (place IDs can be kept). The admin refresh helps with this, but it's worth reading the terms before we submit.
