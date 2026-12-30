@@ -23,6 +23,7 @@ void testStack();
 void testCircularQueue();
 void testLinkedList();
 void testCircularLinkedList();
+void testHuffman();
 
 int main()
 {
@@ -34,6 +35,7 @@ int main()
     testCircularQueue();
     testLinkedList();
     testCircularLinkedList();
+    testHuffman();
     cout<<endl<<"Failed checks: "<<failedChecks<<endl;
     if(failedChecks==0)
     {
