@@ -16,12 +16,16 @@ void check(bool condition, string name)
 }
 
 void testHeap();
+void testMergeSort();
+void testBloomFilter();
 void testHashTable();
 void testStack();
 
 int main()
 {
     testHeap();
+    testMergeSort();
+    testBloomFilter();
     testHashTable();
     testStack();
     cout<<endl<<"Failed checks: "<<failedChecks<<endl;
