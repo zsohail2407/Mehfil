@@ -1,18 +1,33 @@
 #include "TestFramework.h"
 
-// naya test banao to us ka naam yahan bhi likho
+int failedChecks=0;
+
+void check(bool condition, string name)
+{
+    if(condition)
+    {
+        cout<<"PASS "<<name<<endl;
+    }
+    else
+    {
+        cout<<"FAIL "<<name<<endl;
+        failedChecks++;
+    }
+}
+
+void testHeap();
 void testHashTable();
 void testStack();
 
 int main()
 {
+    testHeap();
     testHashTable();
     testStack();
-
-    std::cout<<"\nPassed: "<<passed<<"  Failed: "<<failed<<"\n";
-    if (failed>0)
+    cout<<endl<<"Failed checks: "<<failedChecks<<endl;
+    if(failedChecks==0)
     {
-        return 1;
+        return 0;
     }
-    return 0;
+    return 1;
 }
