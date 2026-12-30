@@ -20,6 +20,9 @@ void testMergeSort();
 void testBloomFilter();
 void testHashTable();
 void testStack();
+void testCircularQueue();
+void testLinkedList();
+void testCircularLinkedList();
 
 int main()
 {
@@ -28,6 +31,9 @@ int main()
     testBloomFilter();
     testHashTable();
     testStack();
+    testCircularQueue();
+    testLinkedList();
+    testCircularLinkedList();
     cout<<endl<<"Failed checks: "<<failedChecks<<endl;
     if(failedChecks==0)
     {
