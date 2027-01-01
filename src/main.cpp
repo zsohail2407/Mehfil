@@ -1,3 +1,4 @@
+#include "server/Server.h"
 #include <iostream>
 #include "storage/Database.h"
 using namespace std;
@@ -9,8 +10,10 @@ int main()
     {
         return 1;
     }
-    cout<<"Users: "<<db.users.size()<<endl;
-    cout<<"Groups: "<<db.groups.size()<<endl;
-    cout<<"Expenses: "<<db.expenses.size()<<endl;
+    Server server(db);
+    if(!server.start(8080))
+    {
+        return 1;
+    }
     return 0;
 }

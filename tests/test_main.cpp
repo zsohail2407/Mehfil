@@ -27,6 +27,7 @@ void testHuffman();
 void testRecordFile();
 void testEventLog();
 void testDatabase();
+void testJson();
 
 int main()
 {
@@ -42,6 +43,7 @@ int main()
     testRecordFile();
     testEventLog();
     testDatabase();
+    testJson();
     cout<<endl<<"Failed checks: "<<failedChecks<<endl;
     if(failedChecks==0)
     {
