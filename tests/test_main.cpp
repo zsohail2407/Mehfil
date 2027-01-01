@@ -30,6 +30,7 @@ void testDatabase();
 void testJson();
 void testAuth();
 void testGroups();
+void testExpenses();
 
 int main()
 {
@@ -48,6 +49,7 @@ int main()
     testJson();
     testAuth();
     testGroups();
+    testExpenses();
     cout<<endl<<"Failed checks: "<<failedChecks<<endl;
     if(failedChecks==0)
     {

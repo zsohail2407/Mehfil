@@ -2,6 +2,7 @@
 #include "utils/Json.h"
 #include "services/AuthService.h"
 #include "services/GroupService.h"
+#include "services/ExpenseService.h"
 
 void testJson()
 {
@@ -60,6 +61,45 @@ void testGroups()
     again.load();
     GroupService groups2(again);
     check(groups2.getUserGroups(3).size()==1 && groups2.getUserGroups(2).size()==0, "groups are right after a restart");
+    filesystem::remove_all("test_data");
+    cout<<endl;
+}
+
+void testExpenses()
+{
+    cout<<"expenses"<<endl;
+    BillSplitter splitter;
+    Expense e={};
+    DynamicArray<int> users;
+    users.pushBack(1);
+    users.pushBack(2);
+    users.pushBack(3);
+    splitter.splitEqual(e, 1000, users);
+    check(e.shares[0]==334 && e.shares[1]==333 && e.shares[2]==333, "equal split with 1 paisa left over");
+
+    BillItem pizza;
+    pizza.price=2000;
+    pizza.users.pushBack(1);
+    pizza.users.pushBack(2);
+    BillItem chai;
+    chai.price=3000;
+    chai.users.pushBack(2);
+    DynamicArray<BillItem> items;
+    items.pushBack(pizza);
+    items.pushBack(chai);
+    splitter.splitItems(e, items, 500);
+    check(e.amount==5500, "total has tax and tip");
+    check(e.shares[0]==1100 && e.shares[1]==4400, "each person pays for what they had");
+
+    filesystem::remove_all("test_data");
+    filesystem::create_directory("test_data");
+    Database db("test_data/");
+    db.load();
+    GroupService groups(db);
+    groups.create("hostel", 1);
+    ExpenseService expenses(db, groups);
+    Expense dinner={1, 1, 0, 1};
+    check(expenses.splitEqual(dinner, 500, "1,7")!="", "someone outside the group is refused");
     filesystem::remove_all("test_data");
     cout<<endl;
 }

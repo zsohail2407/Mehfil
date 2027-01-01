@@ -1,6 +1,8 @@
 #pragma once
 #include <string>
 #include <random>
+#include <cstdlib>
+#include "ds/DynamicArray.h"
 using namespace std;
 
 inline string randomCode(int length)
@@ -32,4 +34,39 @@ inline bool isValidName(const string& name)
         }
     }
     return true;
+}
+
+inline DynamicArray<string> split(const string& text, char separator)
+{
+    DynamicArray<string> parts;
+    string part;
+    for(int i=0;i<(int)text.length();i++)
+    {
+        if(text[i]==separator)
+        {
+            parts.pushBack(part);
+            part="";
+        }
+        else
+        {
+            part+=text[i];
+        }
+    }
+    parts.pushBack(part);
+    return parts;
+}
+
+inline DynamicArray<int> splitIds(const string& text, char separator)
+{
+    DynamicArray<string> parts=split(text, separator);
+    DynamicArray<int> ids;
+    for(int i=0;i<parts.size();i++)
+    {
+        int id=atoi(parts[i].c_str());
+        if(ids.indexOf(id)==-1)
+        {
+            ids.pushBack(id);
+        }
+    }
+    return ids;
 }
