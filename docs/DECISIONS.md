@@ -10,6 +10,7 @@ This document covers:
 - how the backend and frontend work
 - the map and Google
 - how we split the work
+- how the site looks
 - what we haven't decided yet
 
 ### 1. Language and tools
@@ -70,10 +71,50 @@ See config/README.md.
 
 **Two extra files.** We added payments.bin and chats.bin, which weren't in the proposal. Without them, payments and chat would be gone after a restart. See FILE_FORMATS.md.
 
-### 5. Not decided yet
+### 5. How the site looks
 
-- **Page layout:** separate pages, or one page that switches between views?
-- **Colours and general look:** this also decides the Google map style
+**The designs.** The screen designs are in docs/design/figma and the images we use on the site are in web/assets (see web/assets/README.txt). Everything is built on top of these in HTML and CSS. The images have no text in them.
+
+**The style.** A watercolour sky at the top, a torn paper edge, and a denim blue body underneath. Content sits on cream paper cards. Groups and memories are shown as polaroids with a bit of tape on top, slightly tilted. Lists use dashed lines between rows.
+
+**Fonts.** All from Google Fonts.
+
+- Abril Fatface: headings
+- Figtree: everything else (body text, buttons, forms)
+- MonteCarlo: small script lines like "one plan needs your vote tonight"
+- Reenie Beanie: handwritten polaroid captions
+
+**The logo.** "Mehfil" is made of cut-out paper letters, like a ransom note, built in CSS (no image). Each letter is its own piece with a different font, size, tilt and paper colour: espresso red, dahlia orange and peach, kraft paper, grid paper and navy, taken from the photos and stickers. Playfair Display, Special Elite and Archivo Black are only used for these letters.
+
+**Colours.**
+
+- Navy #112945: text, headings and main buttons
+- Blue #245995: links, "You owe" amounts and the slider
+- Grey blue #485B70: small text under items
+- Line #8795A4: the dashed lines between rows
+- Denim #376596: the page background under the images
+- Sky #B7D1E8: the top of the page
+- Cream #FAF8F3: cards and polaroids
+- Light blue #CDE2F4: the selected item and highlights
+- Map blue #DFEBF4: the map background, with white roads
+
+**The map style.** The Google map style in Google Cloud uses the same colours: map blue land, white roads, no extra labels or icons. Friends are black dots with their name and travel time, the chosen spot is a bigger blue dot, and the routes are dashed blue lines.
+
+**Classic view first.** The designs have two versions. The classic view has a menu at the top (Home, Chats, Plan, Hangout, Settle up, Memories, Places) and a dropdown to pick the group. The chat view has the group chats on the left, and each section opens as a popup over the chat. We build the classic view first and add the chat view at the end if there's time, since it reuses the same sections.
+
+**Pages.**
+
+- index.html: login and sign up
+- dashboard.html: Home (balance across all groups, my groups, start a group, join with a code)
+- group.html: Plan, Hangout, Settle up, Memories and Places. The top menu switches between them without loading a new page, and the dropdown picks the group.
+- wrapped.html: Mehfil Wrapped as its own page with big cards. The Memories section only shows a small summary of it.
+- admin.html: the admin panel, kept simple
+
+**Phones.** On a phone the cards go in one column, and the top menu becomes a row you can scroll sideways.
+
+### 6. Not decided yet
+
+- **Chats page:** the classic menu has a Chats item. For now it can open the group's chat in the Hangout section, until we decide whether to build the chat view.
 - **Prayer area and family section:** Google has "good for children", which we can use for family friendly, but nothing for prayer areas. Do we drop the prayer tag, or let people add it to a place themselves?
 - **Google Cloud project:** who makes it and adds billing. We only need one and can share the keys.
 - **Instructor:** still needs to OK using Google, since the proposal describes our own graph

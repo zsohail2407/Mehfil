@@ -1,0 +1,543 @@
+@import url("https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Archivo+Black&family=Playfair+Display:ital,wght@1,900&family=Special+Elite&family=Figtree:wght@400;500;600;700&family=MonteCarlo&family=Reenie+Beanie&display=swap");
+
+:root
+{
+    --navy:#112945;
+    --blue:#245995;
+    --muted:#485B70;
+    --line:#8795A4;
+    --denim:#376596;
+    --sky:#B7D1E8;
+    --cream:#FAF8F3;
+    --highlight:#CDE2F4;
+    --map:#DFEBF4;
+}
+
+*
+{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+body
+{
+    font-family:"Figtree",sans-serif;
+    font-size:16px;
+    color:var(--navy);
+    background:var(--denim) url("../assets/backgrounds/app-background-classic-desktop.png") top center/cover no-repeat;
+    background-attachment:fixed;
+    min-height:100vh;
+}
+
+h1,h2,h3,.logo
+{
+    font-family:"Abril Fatface",serif;
+    font-weight:400;
+    color:var(--navy);
+}
+
+h1
+{
+    font-size:64px;
+    line-height:1.1;
+}
+
+h2
+{
+    font-size:32px;
+    margin-bottom:20px;
+}
+
+a
+{
+    color:var(--blue);
+}
+
+.link
+{
+    color:var(--blue);
+    font-weight:700;
+    font-size:15px;
+    text-decoration:underline;
+    text-underline-offset:4px;
+    background:none;
+    border:none;
+    cursor:pointer;
+    font-family:inherit;
+}
+
+.script
+{
+    font-family:"MonteCarlo",cursive;
+    font-size:32px;
+}
+
+.hand
+{
+    font-family:"Reenie Beanie",cursive;
+    font-size:30px;
+}
+
+.small
+{
+    font-size:14px;
+    color:var(--muted);
+}
+
+.btn
+{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    padding:12px 18px;
+    border-radius:4px;
+    border:1px solid var(--navy);
+    background:var(--navy);
+    color:white;
+    font-family:inherit;
+    font-size:15px;
+    font-weight:700;
+    cursor:pointer;
+    text-decoration:none;
+}
+
+.btn:hover
+{
+    background:var(--blue);
+    border-color:var(--blue);
+}
+
+.btn-light
+{
+    background:white;
+    color:var(--navy);
+}
+
+.btn-light:hover
+{
+    background:var(--highlight);
+    border-color:var(--navy);
+}
+
+.btn-wide
+{
+    width:100%;
+    padding:18px;
+    font-size:17px;
+}
+
+.chip
+{
+    padding:10px 16px;
+    border-radius:4px;
+    border:1px solid var(--navy);
+    background:white;
+    color:var(--navy);
+    font-family:inherit;
+    font-size:15px;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.chip.on
+{
+    background:var(--navy);
+    color:white;
+}
+
+label
+{
+    display:block;
+    font-weight:700;
+    font-size:15px;
+    margin-bottom:8px;
+}
+
+input[type=text],input[type=password],input[type=number],select
+{
+    width:100%;
+    padding:14px 16px;
+    border:1px solid var(--navy);
+    border-radius:4px;
+    background:white;
+    color:var(--navy);
+    font-family:inherit;
+    font-size:16px;
+}
+
+input:focus,select:focus
+{
+    outline:2px solid var(--highlight);
+    outline-offset:1px;
+}
+
+.field
+{
+    margin-bottom:22px;
+}
+
+.box
+{
+    position:relative;
+    display:flex;
+    align-items:center;
+}
+
+.box svg
+{
+    position:absolute;
+    left:16px;
+    width:18px;
+    height:18px;
+    pointer-events:none;
+}
+
+.box input,.box select
+{
+    padding-left:48px;
+}
+
+.box .show
+{
+    position:absolute;
+    right:16px;
+    background:none;
+    border:none;
+    color:var(--blue);
+    font-family:inherit;
+    font-weight:700;
+    font-size:15px;
+    cursor:pointer;
+}
+
+.note
+{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    margin-top:10px;
+    font-size:14px;
+    color:var(--muted);
+}
+
+.error
+{
+    color:#A33A2A;
+    font-size:14px;
+    font-weight:600;
+    min-height:20px;
+    margin-bottom:10px;
+}
+
+.card
+{
+    background:var(--cream) url("../assets/textures/paper-cream.jpeg") center/cover;
+    padding:30px;
+    box-shadow:0 4px 14px rgba(17,41,69,0.18);
+}
+
+.row
+{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    padding:14px 0;
+    border-bottom:1px dashed var(--line);
+}
+
+.polaroid
+{
+    position:relative;
+    background:var(--cream);
+    padding:12px 12px 18px;
+    box-shadow:0 6px 16px rgba(17,41,69,0.3);
+    transform:rotate(-1.5deg);
+}
+
+.polaroid:nth-child(even)
+{
+    transform:rotate(1.5deg);
+}
+
+.polaroid::before
+{
+    content:"";
+    position:absolute;
+    top:-12px;
+    left:50%;
+    width:100px;
+    height:26px;
+    margin-left:-50px;
+    background:rgba(230,225,205,0.75);
+}
+
+.polaroid img
+{
+    display:block;
+    width:100%;
+    aspect-ratio:3/2;
+    object-fit:cover;
+}
+
+.polaroid h3
+{
+    font-size:26px;
+    margin-top:14px;
+}
+
+.login
+{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    min-height:100vh;
+    background:#FBF6EA url("../assets/textures/paper-cream.jpeg") center/cover;
+    background-blend-mode:multiply;
+}
+
+.login-cover
+{
+    display:flex;
+    flex-direction:column;
+    height:100vh;
+    position:sticky;
+    top:0;
+    overflow:hidden;
+    background:var(--denim) url("../assets/backgrounds/login-cover-paper-only.png") center/cover no-repeat;
+    padding:40px 50px 20px;
+}
+
+.login-cover .cutout
+{
+    font-size:clamp(64px,9vw,150px);
+    margin-top:20px;
+}
+
+.collage
+{
+    position:relative;
+    container-type:inline-size;
+    width:min(100%,calc((100vh - 280px)*1.36));
+    aspect-ratio:1360/1000;
+    margin:auto auto 0;
+    overflow:hidden;
+}
+
+.collage img
+{
+    display:block;
+    width:100%;
+    margin-top:-38.2%;
+}
+
+.collage .hand
+{
+    position:absolute;
+    left:30%;
+    top:69%;
+    font-size:5.2cqw;
+    transform:rotate(-5deg);
+}
+
+.login-form
+{
+    min-width:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:40px;
+}
+
+.login-form form
+{
+    width:100%;
+    max-width:410px;
+}
+
+.login-head
+{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom:26px;
+}
+
+.login-head h1
+{
+    font-size:50px;
+}
+
+.login-links
+{
+    display:flex;
+    justify-content:center;
+    gap:24px;
+    margin-top:22px;
+}
+
+.cutout
+{
+    display:flex;
+    align-items:center;
+    line-height:1;
+}
+
+.cut
+{
+    display:inline-block;
+    margin-right:-0.04em;
+    filter:drop-shadow(0.03em 0 0 #fff) drop-shadow(-0.03em 0 0 #fff) drop-shadow(0 0.03em 0 #fff) drop-shadow(0 -0.03em 0 #fff) drop-shadow(0.02em 0.05em 0.04em rgba(17,41,69,0.3));
+    transition:transform 0.2s;
+}
+
+.cut b
+{
+    display:block;
+    font-weight:400;
+}
+
+.cutout:hover .cut
+{
+    transform:rotate(0deg);
+}
+
+.c1
+{
+    font-size:1.15em;
+    transform:rotate(-6deg);
+    z-index:2;
+}
+
+.c1 b
+{
+    font-family:"Abril Fatface",serif;
+    background:#C2410C;
+    color:#FAF3E6;
+    padding:0.06em 0.1em 0.04em 0.08em;
+    clip-path:polygon(0 8%,30% 0,100% 5%,96% 70%,100% 100%,45% 95%,4% 100%,6% 50%);
+}
+
+.c2
+{
+    font-size:0.8em;
+    transform:rotate(8deg) translateY(0.22em);
+}
+
+.c2 b
+{
+    font-family:"Playfair Display",serif;
+    font-style:italic;
+    font-weight:900;
+    background:#F0A860;
+    color:#112945;
+    padding:0.02em 0.14em 0.1em 0.2em;
+    clip-path:polygon(8% 0,100% 12%,92% 55%,100% 96%,30% 100%,0 88%,5% 40%);
+}
+
+.c3
+{
+    font-size:1.05em;
+    transform:rotate(-2deg) translateY(-0.1em);
+}
+
+.c3 b
+{
+    font-family:"Special Elite",monospace;
+    color:#1A1A1A;
+    padding:0 0.02em;
+}
+
+.c4
+{
+    font-size:0.95em;
+    transform:rotate(5deg) translateY(0.06em);
+}
+
+.c4 b
+{
+    font-family:"Playfair Display",serif;
+    font-style:italic;
+    font-weight:900;
+    background:#D8B88A url("../assets/textures/kraft-paper.jpeg") center/cover;
+    color:#A8280C;
+    text-shadow:0.04em 0.04em 0 #F0A860;
+    padding:0.1em 0.3em 0.08em 0.26em;
+    clip-path:polygon(14% 0,100% 4%,94% 48%,98% 100%,0 94%,6% 30%);
+}
+
+.c5
+{
+    font-size:0.78em;
+    transform:rotate(-9deg) translateY(0.16em);
+}
+
+.c5 b
+{
+    font-family:"Archivo Black",sans-serif;
+    background-color:#FFFFFF;
+    background-image:linear-gradient(rgba(135,149,164,0.35) 1px,transparent 1px),linear-gradient(90deg,rgba(135,149,164,0.35) 1px,transparent 1px);
+    background-size:0.14em 0.14em;
+    color:#112945;
+    padding:0.06em 0.12em;
+    clip-path:polygon(0 0,100% 8%,90% 100%,6% 92%);
+}
+
+.c6
+{
+    font-size:1.1em;
+    transform:rotate(4deg) translateY(-0.04em);
+}
+
+.c6 b
+{
+    font-family:"Playfair Display",serif;
+    font-style:italic;
+    font-weight:900;
+    background:#112945;
+    color:#F07830;
+    text-shadow:0.035em 0.035em 0 #FAF3E6;
+    padding:0.02em 0.14em 0.06em 0.18em;
+    clip-path:polygon(10% 4%,100% 0,92% 60%,96% 100%,20% 96%,0 70%);
+}
+
+.hidden
+{
+    display:none;
+}
+
+@media (max-width:800px)
+{
+    body
+    {
+        background-image:url("../assets/backgrounds/app-background-classic-mobile.png");
+    }
+    h1
+    {
+        font-size:44px;
+    }
+    .login
+    {
+        grid-template-columns:minmax(0,1fr);
+    }
+    .login-cover .cutout
+    {
+        font-size:72px;
+    }
+    .login-cover
+    {
+        height:auto;
+        position:static;
+        padding:24px 20px 10px;
+    }
+    .collage
+    {
+        width:100%;
+        margin-top:10px;
+    }
+    .login-form
+    {
+        padding:30px 22px 50px;
+    }
+}
