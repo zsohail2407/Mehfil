@@ -2,7 +2,11 @@
 #include <ctime>
 #include <string>
 #include "algo/BillSplitter.h"
+#include "ds/BloomFilter.h"
 #include "ds/DynamicArray.h"
+#include "ds/HashTable.h"
+#include "ds/LinkedList.h"
+#include "ds/Stack.h"
 #include "services/GroupService.h"
 #include "storage/Database.h"
 #include "utils/StringUtils.h"
@@ -14,6 +18,68 @@ private:
     Database& db;
     GroupService& groups;
     BillSplitter splitter;
+    HashTable<int, LinkedList<int>> history;
+    HashTable<int, Stack<int>> undoStacks;
+    BloomFilter seen;
+    HashTable<string, int> seenIds;
+
+    int getFirstId(int id)
+    {
+        while(db.expenses[id-1].previousId!=0)
+        {
+            id=db.expenses[id-1].previousId;
+        }
+        return id;
+    }
+
+    int getLatestId(int id)
+    {
+        return *history.find(getFirstId(id))->get(0);
+    }
+
+    bool isActive(int id)
+    {
+        return getLatestId(id)==id && !db.expenses[id-1].deleted;
+    }
+
+    string makeKey(const Expense& e)
+    {
+        string key=to_string(e.groupId)+"|"+to_string(e.amount)+"|"+e.description;
+        for(int i=0;i<(int)key.length();i++)
+        {
+            if(key[i]>='A' && key[i]<='Z')
+            {
+                key[i]=key[i]-'A'+'a';
+            }
+        }
+        return key;
+    }
+
+    void addToMemory(const Expense& e)
+    {
+        if(e.version==1)
+        {
+            LinkedList<int> empty;
+            history.insert(e.id, empty);
+            if(!undoStacks.contains(e.payerId))
+            {
+                Stack<int> emptyStack;
+                undoStacks.insert(e.payerId, emptyStack);
+            }
+            undoStacks.find(e.payerId)->push(e.id);
+        }
+        history.find(getFirstId(e.id))->insertFront(e.id);
+
+        if(e.deleted)
+        {
+            undoStacks.find(e.payerId)->pop();
+        }
+        else if(!isDuplicate(e))
+        {
+            seen.add(makeKey(e));
+            seenIds.insert(makeKey(e), e.id);
+        }
+    }
 
     string checkMembers(int groupId, DynamicArray<int>& users)
     {
@@ -44,12 +110,37 @@ private:
             return "Could not save the expense";
         }
         db.expenses.pushBack(e);
+        addToMemory(e);
         return "";
     }
 
 public:
     ExpenseService(Database& database, GroupService& groupService) : db(database), groups(groupService)
     {
+        for(int i=0;i<db.expenses.size();i++)
+        {
+            addToMemory(db.expenses[i]);
+        }
+    }
+
+    bool isDuplicate(const Expense& e)
+    {
+        string key=makeKey(e);
+        if(!seen.mightContain(key))
+        {
+            return false;
+        }
+        int* id=seenIds.find(key);
+        return id!=nullptr && isActive(*id);
+    }
+
+    Expense* getExpense(int id)
+    {
+        if(id<1 || id>db.expenses.size())
+        {
+            return nullptr;
+        }
+        return &db.expenses[id-1];
     }
 
     string splitEqual(Expense& e, int total, const string& present)
@@ -119,12 +210,65 @@ public:
         return error;
     }
 
+    string edit(int oldId, Expense& e, int userId)
+    {
+        if(!isActive(oldId))
+        {
+            return "This expense was already changed or removed";
+        }
+        e.previousId=oldId;
+        e.version=db.expenses[oldId-1].version+1;
+        e.deleted=false;
+        string error=save(e);
+        if(error=="")
+        {
+            db.log.add("EXPENSE_EDIT", userId, e.groupId, e.description);
+        }
+        return error;
+    }
+
+    string undo(int userId)
+    {
+        Stack<int>* stack=undoStacks.find(userId);
+        if(stack==nullptr || stack->isEmpty())
+        {
+            return "There is nothing to undo";
+        }
+        int firstId=*stack->top();
+        if(time(0)-db.expenses[firstId-1].time>db.config.undoMinutes*60)
+        {
+            return "It is too late to undo your last expense";
+        }
+
+        Expense e=db.expenses[getLatestId(firstId)-1];
+        e.previousId=e.id;
+        e.version++;
+        e.deleted=true;
+        string error=save(e);
+        if(error=="")
+        {
+            db.log.add("EXPENSE_UNDO", userId, e.groupId, e.description);
+        }
+        return error;
+    }
+
+    DynamicArray<Expense> getHistory(int id)
+    {
+        LinkedList<int>* versions=history.find(getFirstId(id));
+        DynamicArray<Expense> list;
+        for(int i=0;i<versions->size();i++)
+        {
+            list.pushBack(db.expenses[*versions->get(i)-1]);
+        }
+        return list;
+    }
+
     DynamicArray<Expense> getGroupExpenses(int groupId)
     {
         DynamicArray<Expense> list;
         for(int i=0;i<db.expenses.size();i++)
         {
-            if(db.expenses[i].groupId==groupId)
+            if(db.expenses[i].groupId==groupId && isActive(i+1))
             {
                 list.pushBack(db.expenses[i]);
             }

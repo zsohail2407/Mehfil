@@ -103,3 +103,37 @@ void testExpenses()
     filesystem::remove_all("test_data");
     cout<<endl;
 }
+
+void testExpenseHistory()
+{
+    cout<<"expense history"<<endl;
+    filesystem::remove_all("test_data");
+    filesystem::create_directory("test_data");
+    Database db("test_data/");
+    db.load();
+    GroupService groups(db);
+    groups.create("hostel", 1);
+    ExpenseService expenses(db, groups);
+
+    Expense chai={};
+    chai.groupId=1;
+    chai.payerId=1;
+    string("chai").copy(chai.description, 59);
+    expenses.splitEqual(chai, 500, "1");
+    expenses.add(chai);
+    check(expenses.isDuplicate(chai), "same expense again is a duplicate");
+
+    Expense newChai=chai;
+    expenses.splitEqual(newChai, 800, "1");
+    check(expenses.edit(1, newChai, 1)=="", "edit");
+    check(expenses.edit(1, newChai, 1)!="", "old version cannot be edited");
+    DynamicArray<Expense> versions=expenses.getHistory(1);
+    check(versions.size()==2 && versions[0].amount==800 && versions[1].amount==500, "history is newest first");
+
+    ExpenseService again(db, groups);
+    check(again.undo(1)=="", "undo after a restart");
+    check(again.getGroupExpenses(1).size()==0, "undone expense is not in the list");
+    check(again.undo(1)!="", "nothing left to undo");
+    filesystem::remove_all("test_data");
+    cout<<endl;
+}

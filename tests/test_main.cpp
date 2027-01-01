@@ -31,6 +31,7 @@ void testJson();
 void testAuth();
 void testGroups();
 void testExpenses();
+void testExpenseHistory();
 
 int main()
 {
@@ -50,6 +51,7 @@ int main()
     testAuth();
     testGroups();
     testExpenses();
+    testExpenseHistory();
     cout<<endl<<"Failed checks: "<<failedChecks<<endl;
     if(failedChecks==0)
     {

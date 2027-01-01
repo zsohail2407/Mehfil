@@ -23,6 +23,10 @@ inline string expenseJson(const Expense& e)
     string reply="{\"id\":"+to_string(e.id)+",\"payerId\":"+to_string(e.payerId);
     reply+=",\"amount\":"+to_string(e.amount)+",\"description\":"+jsonText(e.description);
     reply+=",\"time\":"+to_string(e.time)+",\"version\":"+to_string(e.version);
+    if(e.deleted)
+    {
+        reply+=",\"deleted\":true";
+    }
     return reply+",\"shares\":["+shares+"]}";
 }
 
@@ -98,6 +102,10 @@ inline void addExpenseRoutes(httplib::Server& app, Database* db, AuthService* au
         e.groupId=groupId;
         e.payerId=u->id;
         string error=readExpense(req, expenses, e);
+        if(error=="" && req.get_param_value("force")!="1" && expenses->isDuplicate(e))
+        {
+            error="DUPLICATE";
+        }
         if(error=="")
         {
             error=expenses->add(e);
@@ -108,5 +116,81 @@ inline void addExpenseRoutes(httplib::Server& app, Database* db, AuthService* au
             return;
         }
         sendOk(res, "\"id\":"+to_string(e.id));
+    });
+
+    app.Put("/api/expenses/:id", [db, auth, groups, expenses, m](const httplib::Request& req, httplib::Response& res)
+    {
+        lock_guard<mutex> lock(*m);
+        User* u=checkLogin(db, auth, true, req, res);
+        if(u==nullptr)
+        {
+            return;
+        }
+        int oldId=atoi(req.path_params.at("id").c_str());
+        Expense* old=expenses->getExpense(oldId);
+        if(old==nullptr || !groups->isMember(old->groupId, u->id))
+        {
+            sendError(res, 403, "You cannot change this expense");
+            return;
+        }
+        Expense e={};
+        e.groupId=old->groupId;
+        e.payerId=old->payerId;
+        string error=readExpense(req, expenses, e);
+        if(error=="")
+        {
+            error=expenses->edit(oldId, e, u->id);
+        }
+        if(error!="")
+        {
+            sendError(res, 400, error);
+            return;
+        }
+        sendOk(res, "\"id\":"+to_string(e.id));
+    });
+
+    app.Get("/api/expenses/:id/history", [db, auth, groups, expenses, m](const httplib::Request& req, httplib::Response& res)
+    {
+        lock_guard<mutex> lock(*m);
+        User* u=checkLogin(db, auth, false, req, res);
+        if(u==nullptr)
+        {
+            return;
+        }
+        int id=atoi(req.path_params.at("id").c_str());
+        Expense* e=expenses->getExpense(id);
+        if(e==nullptr || !groups->isMember(e->groupId, u->id))
+        {
+            sendError(res, 403, "You cannot see this expense");
+            return;
+        }
+        DynamicArray<Expense> all=expenses->getHistory(id);
+        string list;
+        for(int i=0;i<all.size();i++)
+        {
+            if(i>0)
+            {
+                list+=",";
+            }
+            list+=expenseJson(all[i]);
+        }
+        sendOk(res, "\"versions\":["+list+"]");
+    });
+
+    app.Post("/api/expenses/undo", [db, auth, expenses, m](const httplib::Request& req, httplib::Response& res)
+    {
+        lock_guard<mutex> lock(*m);
+        User* u=checkLogin(db, auth, true, req, res);
+        if(u==nullptr)
+        {
+            return;
+        }
+        string error=expenses->undo(u->id);
+        if(error!="")
+        {
+            sendError(res, 400, error);
+            return;
+        }
+        sendOk(res, "");
     });
 }
