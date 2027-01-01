@@ -5,9 +5,10 @@
 #include <string>
 #include "server/routes/RouteHelpers.h"
 #include "services/AuthService.h"
+#include "services/GroupService.h"
 using namespace std;
 
-inline void addAuthRoutes(httplib::Server& app, Database* db, AuthService* auth, mutex* m)
+inline void addAuthRoutes(httplib::Server& app, Database* db, AuthService* auth, GroupService* groups, mutex* m)
 {
     app.Post("/api/auth/signup", [db, auth, m](const httplib::Request& req, httplib::Response& res)
     {
@@ -52,35 +53,25 @@ inline void addAuthRoutes(httplib::Server& app, Database* db, AuthService* auth,
         sendOk(res, "");
     });
 
-    app.Get("/api/me", [db, auth, m](const httplib::Request& req, httplib::Response& res)
+    app.Get("/api/me", [db, auth, groups, m](const httplib::Request& req, httplib::Response& res)
     {
         lock_guard<mutex> lock(*m);
-        if(isLocked(db->config, false, res))
-        {
-            return;
-        }
-        User* u=auth->getUser(req.get_header_value("X-Session"));
+        User* u=checkLogin(db, auth, false, req, res);
         if(u==nullptr)
         {
-            sendError(res, 401, "Please log in");
             return;
         }
-        string groups;
-        for(int i=0;i<db->groups.size();i++)
+        DynamicArray<int> ids=groups->getUserGroups(u->id);
+        string list;
+        for(int i=0;i<ids.size();i++)
         {
-            Group& g=db->groups[i];
-            for(int j=0;j<g.memberCount;j++)
+            Group* g=groups->getGroup(ids[i]);
+            if(i>0)
             {
-                if(g.members[j]==u->id)
-                {
-                    if(groups!="")
-                    {
-                        groups+=",";
-                    }
-                    groups+="{\"id\":"+to_string(g.id)+",\"name\":"+jsonText(g.name)+"}";
-                }
+                list+=",";
             }
+            list+="{\"id\":"+to_string(g->id)+",\"name\":"+jsonText(g->name)+"}";
         }
-        sendOk(res, "\"user\":"+userJson(*u)+",\"groups\":["+groups+"]");
+        sendOk(res, "\"user\":"+userJson(*u)+",\"groups\":["+list+"]");
     });
 }

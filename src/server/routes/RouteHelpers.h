@@ -3,6 +3,7 @@
 #include <string>
 #include "models/Config.h"
 #include "models/User.h"
+#include "services/AuthService.h"
 #include "utils/Json.h"
 using namespace std;
 
@@ -40,4 +41,18 @@ inline bool isLocked(const Config& config, bool isChange, httplib::Response& res
 inline string userJson(const User& u)
 {
     return "{\"id\":"+to_string(u.id)+",\"username\":"+jsonText(u.username)+",\"homeArea\":"+to_string(u.homeArea)+"}";
+}
+
+inline User* checkLogin(Database* db, AuthService* auth, bool isChange, const httplib::Request& req, httplib::Response& res)
+{
+    if(isLocked(db->config, isChange, res))
+    {
+        return nullptr;
+    }
+    User* u=auth->getUser(req.get_header_value("X-Session"));
+    if(u==nullptr)
+    {
+        sendError(res, 401, "Please log in");
+    }
+    return u;
 }

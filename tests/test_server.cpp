@@ -1,6 +1,7 @@
 #include "TestFramework.h"
 #include "utils/Json.h"
 #include "services/AuthService.h"
+#include "services/GroupService.h"
 
 void testJson()
 {
@@ -32,6 +33,33 @@ void testAuth()
     again.load();
     AuthService auth2(again);
     check(auth2.login("zainab", "chai123")!="", "can log in after a restart");
+    filesystem::remove_all("test_data");
+    cout<<endl;
+}
+
+void testGroups()
+{
+    cout<<"groups"<<endl;
+    filesystem::remove_all("test_data");
+    filesystem::create_directory("test_data");
+    Database db("test_data/");
+    db.load();
+    GroupService groups(db);
+
+    check(groups.create("hostel", 1)=="", "create a group");
+    string code=groups.getGroup(1)->inviteCode;
+    check(groups.join("wrong", 2)!="", "wrong code is refused");
+    groups.join(code, 2);
+    groups.join(code, 3);
+    check(groups.getGroup(1)->memberCount==3, "join with the code");
+    check(groups.join(code, 2)!="", "cannot join twice");
+    groups.leave(1, 2);
+    check(!groups.isMember(1, 2) && groups.isMember(1, 3), "leave");
+
+    Database again("test_data/");
+    again.load();
+    GroupService groups2(again);
+    check(groups2.getUserGroups(3).size()==1 && groups2.getUserGroups(2).size()==0, "groups are right after a restart");
     filesystem::remove_all("test_data");
     cout<<endl;
 }

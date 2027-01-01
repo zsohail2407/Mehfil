@@ -4,7 +4,9 @@
 #include <mutex>
 #include "storage/Database.h"
 #include "services/AuthService.h"
+#include "services/GroupService.h"
 #include "server/routes/AuthRoutes.h"
+#include "server/routes/GroupRoutes.h"
 using namespace std;
 
 class Server
@@ -12,16 +14,18 @@ class Server
 private:
     Database& db;
     AuthService auth;
+    GroupService groups;
     mutex m;
     httplib::Server app;
 
     void addRoutes()
     {
-        addAuthRoutes(app, &db, &auth, &m);
+        addAuthRoutes(app, &db, &auth, &groups, &m);
+        addGroupRoutes(app, &db, &auth, &groups, &m);
     }
 
 public:
-    Server(Database& database) : db(database), auth(database)
+    Server(Database& database) : db(database), auth(database), groups(database)
     {
     }
 
