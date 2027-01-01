@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mehfil</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="login">
+    <div class="login-cover">
+        <div class="logo cutout" aria-label="Mehfil">
+            <span class="cut c1"><b>M</b></span>
+            <span class="cut c2"><b>e</b></span>
+            <span class="cut c3"><b>h</b></span>
+            <span class="cut c4"><b>f</b></span>
+            <span class="cut c5"><b>i</b></span>
+            <span class="cut c6"><b>l</b></span>
+        </div>
+        <div class="collage">
+            <img src="assets/backgrounds/login-collage-layer-transparent.png" alt="">
+            <p class="hand">finally, everyone</p>
+        </div>
+    </div>
+    <div class="login-form">
+        <form id="signupForm">
+            <div class="login-head">
+                <h1>Sign up</h1>
+                <button type="button" class="link" id="toLogin">Log in instead</button>
+            </div>
+            <div class="field">
+                <label for="signupUser">Username</label>
+                <div class="box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+                    <input type="text" id="signupUser" placeholder="hira.k" required>
+                </div>
+            </div>
+            <div class="field">
+                <label for="signupPass">Password</label>
+                <div class="box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                    <input type="password" id="signupPass" required>
+                    <button type="button" class="show">Show</button>
+                </div>
+            </div>
+            <div class="field">
+                <label for="signupArea">Home area</label>
+                <div class="box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                    <select id="signupArea" required>
+                        <option value="">Pick your area</option>
+                        <option>Johar Town</option>
+                        <option>Gulberg</option>
+                        <option>DHA</option>
+                        <option>Model Town</option>
+                        <option>Garden Town</option>
+                    </select>
+                </div>
+                <p class="note">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/></svg>
+                    Friends see your area, never your exact address.
+                </p>
+            </div>
+            <p class="error" id="signupError"></p>
+            <button type="submit" class="btn btn-wide">Create account &rarr;</button>
+            <div class="login-links">
+                <a href="#" class="link">Explore the demo</a>
+            </div>
+        </form>
+        <form id="loginForm" class="hidden">
+            <div class="login-head">
+                <h1>Log in</h1>
+                <button type="button" class="link" id="toSignup">Sign up instead</button>
+            </div>
+            <div class="field">
+                <label for="loginUser">Username</label>
+                <div class="box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+                    <input type="text" id="loginUser" placeholder="hira.k" required>
+                </div>
+            </div>
+            <div class="field">
+                <label for="loginPass">Password</label>
+                <div class="box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                    <input type="password" id="loginPass" required>
+                    <button type="button" class="show">Show</button>
+                </div>
+            </div>
+            <p class="error" id="loginError"></p>
+            <button type="submit" class="btn btn-wide">Log in &rarr;</button>
+            <div class="login-links">
+                <a href="#" class="link">Explore the demo</a>
+            </div>
+        </form>
+    </div>
+    <script src="js/auth.js"></script>
+</body>
+</html>
