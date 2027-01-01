@@ -6,10 +6,10 @@ Code we didn't write goes here. None of it counts as one of our data structures.
 
 From [cpp-httplib](https://github.com/yhirose/cpp-httplib) (MIT licence). It's what lets our C++ program act as a web server and answer requests from the browser. With OpenSSL, it's also how the server calls the Google APIs.
 
-It isn't in the repo yet (P0-1). To get it, download it into this folder:
+We use version 0.73.0. It was downloaded into this folder with:
 
 ```bash
-curl -L -o third_party/httplib.h https://raw.githubusercontent.com/yhirose/cpp-httplib/master/httplib.h
+curl -L -o third_party/httplib.h https://raw.githubusercontent.com/yhirose/cpp-httplib/v0.73.0/httplib.h
 ```
 
 Or open that link in a browser and save the page as `httplib.h` here. Then commit it, so we're both on the same version.
@@ -18,10 +18,10 @@ Or open that link in a browser and save the page as `httplib.h` here. Then commi
 
 From [nlohmann/json](https://github.com/nlohmann/json) (MIT licence). We only use it to read the JSON that comes back from Google in src/google/GoogleClient. Our own replies to the browser are written by src/utils/Json, so this doesn't replace any of our code.
 
-Download it into this folder the same way as httplib.h (P0-1):
+We use version 3.12.0. It was downloaded into this folder with:
 
 ```bash
-curl -L -o third_party/json.hpp https://github.com/nlohmann/json/releases/latest/download/json.hpp
+curl -L -o third_party/json.hpp https://github.com/nlohmann/json/releases/download/v3.12.0/json.hpp
 ```
 
 Then commit it.
