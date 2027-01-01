@@ -231,21 +231,6 @@ public:
         count=0;
     }
 
-    // har item par function chalao
-    template <typename Func>
-    void forEach(Func func) const
-    {
-        for (int i=0; i<capacity; i++)
-        {
-            const Node* temp=table[i];
-            while (temp!=nullptr)
-            {
-                func(temp->key, temp->value);
-                temp=temp->next;
-            }
-        }
-    }
-
     int size() const
     {
         return count;

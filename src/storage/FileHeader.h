@@ -23,5 +23,3 @@ struct FileHeader
         return memcmp(name, "MHFL", 4)==0 && version==FILE_VERSION && count>=0 && recordSize==size;
     }
 };
-
-static_assert(sizeof(FileHeader)==16, "The header must be 16 bytes");

@@ -28,6 +28,7 @@ void testRecordFile();
 void testEventLog();
 void testDatabase();
 void testJson();
+void testAuth();
 
 int main()
 {
@@ -44,6 +45,7 @@ int main()
     testEventLog();
     testDatabase();
     testJson();
+    testAuth();
     cout<<endl<<"Failed checks: "<<failedChecks<<endl;
     if(failedChecks==0)
     {

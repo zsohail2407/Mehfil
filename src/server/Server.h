@@ -1,27 +1,27 @@
 #pragma once
 #include "httplib.h"
 #include <iostream>
-#include <string>
+#include <mutex>
 #include "storage/Database.h"
-#include "utils/Json.h"
+#include "services/AuthService.h"
+#include "server/routes/AuthRoutes.h"
 using namespace std;
 
 class Server
 {
 private:
     Database& db;
+    AuthService auth;
+    mutex m;
     httplib::Server app;
 
     void addRoutes()
     {
-        app.Get("/api/hello", [](const httplib::Request&, httplib::Response& res)
-        {
-            res.set_content("{\"ok\":true}", "application/json");
-        });
+        addAuthRoutes(app, &db, &auth, &m);
     }
 
 public:
-    Server(Database& database) : db(database)
+    Server(Database& database) : db(database), auth(database)
     {
     }
 

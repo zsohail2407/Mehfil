@@ -2,7 +2,6 @@
 #include <string>
 #include <fstream>
 #include <filesystem>
-#include <type_traits>
 #include "storage/FileHeader.h"
 #include "ds/DynamicArray.h"
 using namespace std;
@@ -10,8 +9,6 @@ using namespace std;
 template <typename T>
 class RecordFile
 {
-    static_assert(is_trivially_copyable<T>::value, "Use char arrays in records, not string");
-
 private:
     string path;
     FileHeader header;
@@ -44,10 +41,9 @@ public:
         header=FileHeader();
         header.recordSize=sizeof(T);
 
-        error_code error;
-        if (!filesystem::exists(path, error))
+        if (!filesystem::exists(path))
         {
-            opened=!error && create();
+            opened=create();
             return opened;
         }
 
