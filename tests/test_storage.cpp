@@ -1,6 +1,7 @@
 #include "TestFramework.h"
 #include "storage/RecordFile.h"
 #include "storage/EventLog.h"
+#include "storage/Database.h"
 
 struct TestUser
 {
@@ -58,5 +59,26 @@ void testEventLog()
     check(first.find("|GROUP_JOIN|3|7|joined")!=string::npos, "first line is still there");
     check(second.find("|NUDGE|4|7|pay back")!=string::npos, "second line is added at the end");
     filesystem::remove(path);
+    cout<<endl;
+}
+
+void testDatabase()
+{
+    cout<<"database"<<endl;
+    filesystem::remove_all("test_data");
+    filesystem::create_directory("test_data");
+
+    Database a("test_data/");
+    check(a.load() && a.users.size()==0, "starts empty");
+    User u={1, "zainab", "salt", "hash", 4};
+    a.userFile.add(u);
+    a.config.nudgeLimit=2;
+    a.configFile.update(0, a.config);
+
+    Database b("test_data/");
+    b.load();
+    check(b.users.size()==1 && string(b.users[0].username)=="zainab", "user is there after a restart");
+    check(b.config.nudgeLimit==2 && b.config.nudgeHours==24, "settings are there after a restart");
+    filesystem::remove_all("test_data");
     cout<<endl;
 }

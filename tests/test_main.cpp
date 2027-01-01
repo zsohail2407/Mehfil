@@ -26,6 +26,7 @@ void testCircularLinkedList();
 void testHuffman();
 void testRecordFile();
 void testEventLog();
+void testDatabase();
 
 int main()
 {
@@ -40,6 +41,7 @@ int main()
     testHuffman();
     testRecordFile();
     testEventLog();
+    testDatabase();
     cout<<endl<<"Failed checks: "<<failedChecks<<endl;
     if(failedChecks==0)
     {
