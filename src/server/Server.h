@@ -6,9 +6,11 @@
 #include "services/AuthService.h"
 #include "services/GroupService.h"
 #include "services/ExpenseService.h"
+#include "services/SettlementService.h"
 #include "server/routes/AuthRoutes.h"
 #include "server/routes/GroupRoutes.h"
 #include "server/routes/ExpenseRoutes.h"
+#include "server/routes/SettleRoutes.h"
 using namespace std;
 
 class Server
@@ -18,18 +20,20 @@ private:
     AuthService auth;
     GroupService groups;
     ExpenseService expenses;
+    SettlementService settlement;
     mutex m;
     httplib::Server app;
 
     void addRoutes()
     {
         addAuthRoutes(app, &db, &auth, &groups, &m);
-        addGroupRoutes(app, &db, &auth, &groups, &m);
+        addGroupRoutes(app, &db, &auth, &groups, &settlement, &m);
         addExpenseRoutes(app, &db, &auth, &groups, &expenses, &m);
+        addSettleRoutes(app, &db, &auth, &groups, &settlement, &m);
     }
 
 public:
-    Server(Database& database) : db(database), auth(database), groups(database), expenses(database, groups)
+    Server(Database& database) : db(database), auth(database), groups(database), expenses(database, groups), settlement(database, groups, expenses)
     {
     }
 

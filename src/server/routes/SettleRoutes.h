@@ -1,0 +1,130 @@
+#pragma once
+#include "httplib.h"
+#include <cstdlib>
+#include <mutex>
+#include <string>
+#include "server/routes/RouteHelpers.h"
+#include "services/AuthService.h"
+#include "services/GroupService.h"
+#include "services/SettlementService.h"
+using namespace std;
+
+inline void addSettleRoutes(httplib::Server& app, Database* db, AuthService* auth, GroupService* groups, SettlementService* settlement, mutex* m)
+{
+    app.Get("/api/groups/:id/balances", [db, auth, groups, settlement, m](const httplib::Request& req, httplib::Response& res)
+    {
+        lock_guard<mutex> lock(*m);
+        User* u=checkLogin(db, auth, false, req, res);
+        if(u==nullptr)
+        {
+            return;
+        }
+        int groupId=atoi(req.path_params.at("id").c_str());
+        if(!groups->isMember(groupId, u->id))
+        {
+            sendError(res, 403, "You are not in this group");
+            return;
+        }
+        DynamicArray<Balance> all=settlement->getBalances(groupId);
+        string list;
+        for(int i=0;i<all.size();i++)
+        {
+            if(i>0)
+            {
+                list+=",";
+            }
+            list+="{\"userId\":"+to_string(all[i].userId)+",\"amount\":"+to_string(all[i].amount)+"}";
+        }
+        sendOk(res, "\"balances\":["+list+"]");
+    });
+
+    app.Get("/api/groups/:id/settle", [db, auth, groups, settlement, m](const httplib::Request& req, httplib::Response& res)
+    {
+        lock_guard<mutex> lock(*m);
+        User* u=checkLogin(db, auth, false, req, res);
+        if(u==nullptr)
+        {
+            return;
+        }
+        int groupId=atoi(req.path_params.at("id").c_str());
+        if(!groups->isMember(groupId, u->id))
+        {
+            sendError(res, 403, "You are not in this group");
+            return;
+        }
+        DynamicArray<Transfer> all=settlement->getTransfers(groupId);
+        string list;
+        for(int i=0;i<all.size();i++)
+        {
+            if(i>0)
+            {
+                list+=",";
+            }
+            list+="{\"from\":"+to_string(all[i].from)+",\"to\":"+to_string(all[i].to);
+            list+=",\"amount\":"+to_string(all[i].amount)+"}";
+        }
+        sendOk(res, "\"transfers\":["+list+"]");
+    });
+
+    app.Post("/api/payments", [db, auth, settlement, m](const httplib::Request& req, httplib::Response& res)
+    {
+        lock_guard<mutex> lock(*m);
+        User* u=checkLogin(db, auth, true, req, res);
+        if(u==nullptr)
+        {
+            return;
+        }
+        int toUser=atoi(req.get_param_value("toUser").c_str());
+        int groupId=atoi(req.get_param_value("groupId").c_str());
+        int amount=atoi(req.get_param_value("amount").c_str());
+        string error=settlement->pay(u->id, toUser, groupId, amount);
+        if(error!="")
+        {
+            sendError(res, 400, error);
+            return;
+        }
+        sendOk(res, "\"id\":"+to_string(db->payments.size()));
+    });
+
+    app.Post("/api/payments/:id/confirm", [db, auth, settlement, m](const httplib::Request& req, httplib::Response& res)
+    {
+        lock_guard<mutex> lock(*m);
+        User* u=checkLogin(db, auth, true, req, res);
+        if(u==nullptr)
+        {
+            return;
+        }
+        int id=atoi(req.path_params.at("id").c_str());
+        string error=settlement->confirm(id, u->id);
+        if(error!="")
+        {
+            sendError(res, 400, error);
+            return;
+        }
+        sendOk(res, "");
+    });
+
+    app.Get("/api/me/payments", [db, auth, settlement, m](const httplib::Request& req, httplib::Response& res)
+    {
+        lock_guard<mutex> lock(*m);
+        User* u=checkLogin(db, auth, false, req, res);
+        if(u==nullptr)
+        {
+            return;
+        }
+        DynamicArray<Payment> all=settlement->getWaiting(u->id);
+        string list;
+        for(int i=0;i<all.size();i++)
+        {
+            if(i>0)
+            {
+                list+=",";
+            }
+            list+="{\"id\":"+to_string(all[i].id)+",\"fromUser\":"+to_string(all[i].fromUser);
+            list+=",\"username\":"+jsonText(db->users[all[i].fromUser-1].username);
+            list+=",\"groupId\":"+to_string(all[i].groupId)+",\"amount\":"+to_string(all[i].amount);
+            list+=",\"time\":"+to_string(all[i].time)+"}";
+        }
+        sendOk(res, "\"payments\":["+list+"]");
+    });
+}

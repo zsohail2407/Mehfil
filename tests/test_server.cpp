@@ -3,6 +3,7 @@
 #include "services/AuthService.h"
 #include "services/GroupService.h"
 #include "services/ExpenseService.h"
+#include "services/SettlementService.h"
 
 void testJson()
 {
@@ -134,6 +135,40 @@ void testExpenseHistory()
     check(again.undo(1)=="", "undo after a restart");
     check(again.getGroupExpenses(1).size()==0, "undone expense is not in the list");
     check(again.undo(1)!="", "nothing left to undo");
+    filesystem::remove_all("test_data");
+    cout<<endl;
+}
+
+void testSettleUp()
+{
+    cout<<"settle up"<<endl;
+    filesystem::remove_all("test_data");
+    filesystem::create_directory("test_data");
+    Database db("test_data/");
+    db.load();
+    GroupService groups(db);
+    groups.create("hostel", 1);
+    string code=groups.getGroup(1)->inviteCode;
+    groups.join(code, 2);
+    groups.join(code, 3);
+    ExpenseService expenses(db, groups);
+    SettlementService settlement(db, groups, expenses);
+
+    Expense dinner={};
+    dinner.groupId=1;
+    dinner.payerId=1;
+    string("dinner").copy(dinner.description, 59);
+    expenses.splitEqual(dinner, 900, "1,2,3");
+    expenses.add(dinner);
+    check(settlement.getBalance(1, 1)==600 && settlement.getBalance(1, 2)==-300, "balances");
+    check(settlement.getTransfers(1).size()==2, "2 payments needed");
+
+    check(settlement.pay(2, 1, 1, 500)!="", "cannot pay more than you owe");
+    settlement.pay(2, 1, 1, 300);
+    check(settlement.getBalance(1, 2)==-300, "payment does not count until confirmed");
+    check(settlement.confirm(1, 2)!="", "only the receiver can confirm");
+    settlement.confirm(1, 1);
+    check(settlement.getBalance(1, 2)==0 && settlement.getTransfers(1).size()==1, "confirmed payment clears the debt");
     filesystem::remove_all("test_data");
     cout<<endl;
 }

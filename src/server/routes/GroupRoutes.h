@@ -6,9 +6,10 @@
 #include "server/routes/RouteHelpers.h"
 #include "services/AuthService.h"
 #include "services/GroupService.h"
+#include "services/SettlementService.h"
 using namespace std;
 
-inline void addGroupRoutes(httplib::Server& app, Database* db, AuthService* auth, GroupService* groups, mutex* m)
+inline void addGroupRoutes(httplib::Server& app, Database* db, AuthService* auth, GroupService* groups, SettlementService* settlement, mutex* m)
 {
     app.Get("/api/groups", [db, auth, groups, m](const httplib::Request& req, httplib::Response& res)
     {
@@ -69,7 +70,7 @@ inline void addGroupRoutes(httplib::Server& app, Database* db, AuthService* auth
         sendOk(res, "\"id\":"+to_string(groups->getByCode(code)->id));
     });
 
-    app.Post("/api/groups/:id/leave", [db, auth, groups, m](const httplib::Request& req, httplib::Response& res)
+    app.Post("/api/groups/:id/leave", [db, auth, groups, settlement, m](const httplib::Request& req, httplib::Response& res)
     {
         lock_guard<mutex> lock(*m);
         User* u=checkLogin(db, auth, true, req, res);
@@ -78,6 +79,11 @@ inline void addGroupRoutes(httplib::Server& app, Database* db, AuthService* auth
             return;
         }
         int id=atoi(req.path_params.at("id").c_str());
+        if(groups->isMember(id, u->id) && settlement->getBalance(id, u->id)!=0)
+        {
+            sendError(res, 400, "Settle up before you leave this group");
+            return;
+        }
         string error=groups->leave(id, u->id);
         if(error!="")
         {

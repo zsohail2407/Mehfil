@@ -26,7 +26,7 @@ public:
     {
         if(!isValidName(username))
         {
-            return "Username must be 3 to 29 letters, numbers or _";
+            return "Username must be 3 to 29 letters, numbers, . or _";
         }
         if(password.length()<6)
         {

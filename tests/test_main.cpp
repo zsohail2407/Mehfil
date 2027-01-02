@@ -32,6 +32,7 @@ void testAuth();
 void testGroups();
 void testExpenses();
 void testExpenseHistory();
+void testSettleUp();
 
 int main()
 {
@@ -52,6 +53,7 @@ int main()
     testGroups();
     testExpenses();
     testExpenseHistory();
+    testSettleUp();
     cout<<endl<<"Failed checks: "<<failedChecks<<endl;
     if(failedChecks==0)
     {

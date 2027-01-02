@@ -28,7 +28,7 @@ inline bool isValidName(const string& name)
         char c=name[i];
         bool letter=(c>='a' && c<='z') || (c>='A' && c<='Z');
         bool digit=c>='0' && c<='9';
-        if(!letter && !digit && c!='_')
+        if(!letter && !digit && c!='_' && c!='.')
         {
             return false;
         }
