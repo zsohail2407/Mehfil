@@ -35,6 +35,7 @@ void testExpenseHistory();
 void testSettleUp();
 void testDebtGraph();
 void testNudges();
+void testChat();
 
 int main()
 {
@@ -58,6 +59,7 @@ int main()
     testSettleUp();
     testDebtGraph();
     testNudges();
+    testChat();
     cout<<endl<<"Failed checks: "<<failedChecks<<endl;
     if(failedChecks==0)
     {

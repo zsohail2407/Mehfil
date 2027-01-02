@@ -7,10 +7,12 @@
 #include "services/GroupService.h"
 #include "services/ExpenseService.h"
 #include "services/SettlementService.h"
+#include "services/ChatService.h"
 #include "server/routes/AuthRoutes.h"
 #include "server/routes/GroupRoutes.h"
 #include "server/routes/ExpenseRoutes.h"
 #include "server/routes/SettleRoutes.h"
+#include "server/routes/ChatRoutes.h"
 using namespace std;
 
 class Server
@@ -21,6 +23,7 @@ private:
     GroupService groups;
     ExpenseService expenses;
     SettlementService settlement;
+    ChatService chat;
     RequestQueue queue;
     httplib::Server app;
 
@@ -30,10 +33,11 @@ private:
         addGroupRoutes(app, &db, &auth, &groups, &settlement, &queue);
         addExpenseRoutes(app, &db, &auth, &groups, &expenses, &queue);
         addSettleRoutes(app, &db, &auth, &groups, &settlement, &queue);
+        addChatRoutes(app, &db, &auth, &groups, &chat, &queue);
     }
 
 public:
-    Server(Database& database) : db(database), auth(database), groups(database), expenses(database, groups), settlement(database, groups, expenses)
+    Server(Database& database) : db(database), auth(database), groups(database), expenses(database, groups), settlement(database, groups, expenses), chat(database, groups)
     {
     }
 
@@ -51,6 +55,10 @@ public:
         {
             cout<<"Port "<<port<<" is already being used"<<endl;
             return false;
+        }
+        if(chat.archiveOld()==-1)
+        {
+            cout<<"Could not archive old chats"<<endl;
         }
         cout<<"Mehfil is running at http://localhost:"<<port<<endl;
         return app.listen_after_bind();

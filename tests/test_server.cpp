@@ -4,6 +4,7 @@
 #include "services/GroupService.h"
 #include "services/ExpenseService.h"
 #include "services/SettlementService.h"
+#include "services/ChatService.h"
 
 void testJson()
 {
@@ -240,6 +241,39 @@ void testNudges()
     }
     check(settlement.getNudgesLeft(1)==0 && settlement.getHoursToWait(1)==24, "5 nudges then wait 24 hours");
     check(settlement.getNudges(2).size()==5, "the other person sees them");
+    filesystem::remove_all("test_data");
+    cout<<endl;
+}
+
+void testChat()
+{
+    cout<<"chat and archive"<<endl;
+    filesystem::remove_all("test_data");
+    filesystem::create_directory("test_data");
+    Database db("test_data/");
+    db.load();
+    AuthService auth(db);
+    auth.signup("zainab", "chai123", 1);
+    GroupService groups(db);
+    groups.create("hostel", 1);
+    ChatService chat(db, groups);
+
+    check(chat.send(1, 1, 0, "  ")!="", "empty message is refused");
+    check(chat.send(2, 1, 0, "hi")!="", "only members can send");
+    chat.send(1, 1, 0, "old message");
+    chat.send(1, 1, 0, "new message");
+    check(chat.getMessages(1, 1).size()==1, "only messages after the last one");
+
+    db.chats[0].time=1000;
+    check(chat.archiveOld()==1 && db.chats.size()==1, "old message is moved");
+    string text;
+    int originalBytes, compressedBytes;
+    db.archive.read(Archive::CHAT, 1, text, originalBytes, compressedBytes);
+    check(text=="1000|zainab|old message\n", "archive is read back");
+
+    Database again("test_data/");
+    again.load();
+    check(again.chats.size()==1 && again.chats[0].id==2, "chat is right after a restart");
     filesystem::remove_all("test_data");
     cout<<endl;
 }

@@ -4,6 +4,7 @@
 #include "ds/DynamicArray.h"
 #include "storage/RecordFile.h"
 #include "storage/EventLog.h"
+#include "storage/Archive.h"
 #include "services/UpdateTracker.h"
 #include "models/User.h"
 #include "models/Group.h"
@@ -33,12 +34,13 @@ public:
     RecordFile<ChatMessage> chatFile;
     RecordFile<Config> configFile;
     EventLog log;
+    Archive archive;
     UpdateTracker updates;
 
     Database(string folder) : userFile(folder+"users.bin"), groupFile(folder+"groups.bin"),
         hangoutFile(folder+"hangouts.bin"), expenseFile(folder+"expenses.bin"),
         paymentFile(folder+"payments.bin"), chatFile(folder+"chats.bin"),
-        configFile(folder+"config.bin"), log(folder+"events.log")
+        configFile(folder+"config.bin"), log(folder+"events.log"), archive(folder+"archive.huf")
     {
         
     }

@@ -137,6 +137,31 @@ public:
         return !file.fail();
     }
 
+    bool replaceAll(const DynamicArray<T>& list)
+    {
+        if(!opened)
+        {
+            return false;
+        }
+        FileHeader temp=header;
+        temp.count=list.size();
+        string newPath=path+".new";
+        ofstream file(newPath, ios::binary);
+        file.write((char*)&temp, sizeof(temp));
+        for(int i=0;i<list.size();i++)
+        {
+            file.write((const char*)&list[i], sizeof(T));
+        }
+        file.close();
+        if(file.fail())
+        {
+            return false;
+        }
+        filesystem::rename(newPath, path);
+        header=temp;
+        return true;
+    }
+
     int size() const
     {
         return header.count;
