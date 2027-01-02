@@ -37,6 +37,9 @@ void testDebtGraph();
 void testNudges();
 void testChat();
 void testAdmin();
+void testSkipList();
+void testCategoryTree();
+void testHangouts();
 
 int main()
 {
@@ -62,6 +65,9 @@ int main()
     testNudges();
     testChat();
     testAdmin();
+    testSkipList();
+    testCategoryTree();
+    testHangouts();
     cout<<endl<<"Failed checks: "<<failedChecks<<endl;
     if(failedChecks==0)
     {

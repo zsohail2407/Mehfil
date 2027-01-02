@@ -24,6 +24,7 @@ inline string expenseJson(const Expense& e)
     string reply="{\"id\":"+to_string(e.id)+",\"payerId\":"+to_string(e.payerId);
     reply+=",\"amount\":"+to_string(e.amount)+",\"description\":"+jsonText(e.description);
     reply+=",\"time\":"+to_string(e.time)+",\"version\":"+to_string(e.version);
+    reply+=",\"categoryId\":"+to_string(e.categoryId)+",\"hangoutId\":"+to_string(e.hangoutId);
     if(e.deleted)
     {
         reply+=",\"deleted\":true";
@@ -193,5 +194,33 @@ inline void addExpenseRoutes(httplib::Server& app, Database* db, AuthService* au
             return;
         }
         sendOk(res, "");
+    });
+
+    app.Get("/api/groups/:id/categories", [db, auth, groups, expenses, queue](const httplib::Request& req, httplib::Response& res)
+    {
+        lock_guard<RequestQueue> lock(*queue);
+        User* u=checkLogin(db, auth, false, req, res);
+        if(u==nullptr)
+        {
+            return;
+        }
+        int groupId=atoi(req.path_params.at("id").c_str());
+        if(!groups->isMember(groupId, u->id))
+        {
+            sendError(res, 403, "You are not in this group");
+            return;
+        }
+        DynamicArray<Category> all=expenses->getSpending(groupId);
+        string list;
+        for(int i=0;i<all.size();i++)
+        {
+            if(i>0)
+            {
+                list+=",";
+            }
+            list+="{\"id\":"+to_string(all[i].id)+",\"name\":"+jsonText(all[i].name);
+            list+=",\"depth\":"+to_string(all[i].depth)+",\"total\":"+to_string(all[i].total)+"}";
+        }
+        sendOk(res, "\"tree\":["+list+"]");
     });
 }

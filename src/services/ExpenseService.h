@@ -3,9 +3,11 @@
 #include <string>
 #include "algo/BillSplitter.h"
 #include "ds/BloomFilter.h"
+#include "ds/CategoryTree.h"
 #include "ds/DynamicArray.h"
 #include "ds/HashTable.h"
 #include "ds/LinkedList.h"
+#include "ds/SkipList.h"
 #include "ds/Stack.h"
 #include "services/GroupService.h"
 #include "storage/Database.h"
@@ -18,10 +20,29 @@ private:
     Database& db;
     GroupService& groups;
     BillSplitter splitter;
+    static const int OTHER=12;
     HashTable<int, LinkedList<int>> history;
     HashTable<int, Stack<int>> undoStacks;
     BloomFilter seen;
+    CategoryTree categories;
     HashTable<string, int> seenIds;
+    HashTable<int, SkipList<int>> byDate;
+
+    void makeCategories()
+    {
+        categories.add(1, 0, "Food");
+        categories.add(2, 1, "Cafe");
+        categories.add(3, 1, "Restaurant");
+        categories.add(4, 1, "Fast food");
+        categories.add(5, 1, "Dessert");
+        categories.add(6, 0, "Travel");
+        categories.add(7, 6, "Rides");
+        categories.add(8, 6, "Petrol");
+        categories.add(9, 0, "Fun");
+        categories.add(10, 9, "Movies");
+        categories.add(11, 9, "Games");
+        categories.add(OTHER, 0, "Other");
+    }
 
     int getFirstId(int id)
     {
@@ -61,6 +82,12 @@ private:
         {
             LinkedList<int> empty;
             history.insert(e.id, empty);
+            if(!byDate.contains(e.groupId))
+            {
+                SkipList<int> emptyList;
+                byDate.insert(e.groupId, emptyList);
+            }
+            byDate.find(e.groupId)->insert(e.time, e.id);
             if(!undoStacks.contains(e.payerId))
             {
                 Stack<int> emptyStack;
@@ -103,6 +130,14 @@ private:
         {
             return "This hangout does not exist";
         }
+        if(e.hangoutId!=0 && db.hangouts[e.hangoutId-1].groupId!=e.groupId)
+        {
+            return "This hangout is not in this group";
+        }
+        if(!categories.contains(e.categoryId))
+        {
+            return "This category does not exist";
+        }
         e.id=db.expenses.size()+1;
         e.time=time(0);
         if(!db.expenseFile.add(e))
@@ -118,6 +153,7 @@ private:
 public:
     ExpenseService(Database& database, GroupService& groupService) : db(database), groups(groupService)
     {
+        makeCategories();
         for(int i=0;i<db.expenses.size();i++)
         {
             addToMemory(db.expenses[i]);
@@ -275,5 +311,42 @@ public:
             }
         }
         return list;
+    }
+
+    DynamicArray<Expense> getExpensesBetween(int groupId, long long from, long long to)
+    {
+        DynamicArray<Expense> list;
+        SkipList<int>* dates=byDate.find(groupId);
+        if(dates==nullptr)
+        {
+            return list;
+        }
+        DynamicArray<int> ids=dates->getRange(from, to);
+        for(int i=0;i<ids.size();i++)
+        {
+            Expense& e=db.expenses[getLatestId(ids[i])-1];
+            if(!e.deleted)
+            {
+                list.pushBack(e);
+            }
+        }
+        return list;
+    }
+
+    DynamicArray<Category> getSpending(int groupId)
+    {
+        CategoryTree tree=categories;
+        DynamicArray<Expense> all=getGroupExpenses(groupId);
+        for(int i=0;i<all.size();i++)
+        {
+            int id=all[i].categoryId;
+            if(id==0)
+            {
+                id=OTHER;
+            }
+            tree.addAmount(id, all[i].amount);
+        }
+        tree.addUp();
+        return tree.getList();
     }
 };

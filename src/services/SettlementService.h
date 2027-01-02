@@ -9,6 +9,7 @@
 #include "services/ExpenseService.h"
 #include "services/GroupService.h"
 #include "storage/Database.h"
+#include "utils/TimeUtils.h"
 using namespace std;
 
 struct Nudge
@@ -164,7 +165,7 @@ public:
     {
     }
 
-    DynamicArray<Balance> getBalances(int groupId)
+    DynamicArray<Balance> getBalances(int groupId, long long until=LAST_DATE)
     {
         DynamicArray<Balance> list;
         Group* g=groups.getGroup(groupId);
@@ -173,7 +174,7 @@ public:
             addBalance(list, g->members[i], 0);
         }
 
-        DynamicArray<Expense> all=expenses.getGroupExpenses(groupId);
+        DynamicArray<Expense> all=expenses.getExpensesBetween(groupId, 0, until);
         for(int i=0;i<all.size();i++)
         {
             addBalance(list, all[i].payerId, all[i].amount);
@@ -186,7 +187,7 @@ public:
         for(int i=0;i<db.payments.size();i++)
         {
             Payment& p=db.payments[i];
-            if(p.groupId==groupId && p.confirmed)
+            if(p.groupId==groupId && p.confirmed && p.time<=until)
             {
                 addBalance(list, p.fromUser, p.amount);
                 addBalance(list, p.toUser, -p.amount);

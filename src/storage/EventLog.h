@@ -2,6 +2,7 @@
 #include <string>
 #include <fstream>
 #include <ctime>
+#include "utils/StringUtils.h"
 using namespace std;
 
 class EventLog
@@ -28,5 +29,21 @@ public:
         file<<time(0)<<"|"<<type<<"|"<<userId<<"|"<<groupId<<"|"<<details<<"\n";
         file.close();
         return !file.fail();
+    }
+
+    DynamicArray<string> getLines(const string& type)
+    {
+        DynamicArray<string> list;
+        ifstream file(path);
+        string line;
+        while(getline(file, line))
+        {
+            DynamicArray<string> parts=split(line, '|');
+            if(parts.size()>=5 && parts[1]==type)
+            {
+                list.pushBack(line);
+            }
+        }
+        return list;
     }
 };

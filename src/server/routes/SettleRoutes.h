@@ -8,6 +8,7 @@
 #include "services/RequestQueue.h"
 #include "services/GroupService.h"
 #include "services/SettlementService.h"
+#include "utils/TimeUtils.h"
 using namespace std;
 
 inline void addSettleRoutes(httplib::Server& app, Database* db, AuthService* auth, GroupService* groups, SettlementService* settlement, RequestQueue* queue)
@@ -26,7 +27,18 @@ inline void addSettleRoutes(httplib::Server& app, Database* db, AuthService* aut
             sendError(res, 403, "You are not in this group");
             return;
         }
-        DynamicArray<Balance> all=settlement->getBalances(groupId);
+        long long until=LAST_DATE;
+        if(req.get_param_value("date")!="")
+        {
+            long long date=readDate(req.get_param_value("date"));
+            if(date<0)
+            {
+                sendError(res, 400, "The date must look like 2027-01-31");
+                return;
+            }
+            until=date+DAY-1;
+        }
+        DynamicArray<Balance> all=settlement->getBalances(groupId, until);
         string list;
         for(int i=0;i<all.size();i++)
         {

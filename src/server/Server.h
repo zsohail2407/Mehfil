@@ -7,12 +7,14 @@
 #include "services/GroupService.h"
 #include "services/ExpenseService.h"
 #include "services/SettlementService.h"
+#include "services/HangoutService.h"
 #include "services/ChatService.h"
 #include "services/AdminService.h"
 #include "server/routes/AuthRoutes.h"
 #include "server/routes/GroupRoutes.h"
 #include "server/routes/ExpenseRoutes.h"
 #include "server/routes/SettleRoutes.h"
+#include "server/routes/HangoutRoutes.h"
 #include "server/routes/ChatRoutes.h"
 #include "server/routes/AdminRoutes.h"
 using namespace std;
@@ -25,6 +27,7 @@ private:
     GroupService groups;
     ExpenseService expenses;
     SettlementService settlement;
+    HangoutService hangouts;
     ChatService chat;
     AdminService admin;
     RequestQueue queue;
@@ -36,12 +39,13 @@ private:
         addGroupRoutes(app, &db, &auth, &groups, &settlement, &queue);
         addExpenseRoutes(app, &db, &auth, &groups, &expenses, &queue);
         addSettleRoutes(app, &db, &auth, &groups, &settlement, &queue);
+        addHangoutRoutes(app, &db, &auth, &groups, &hangouts, &queue);
         addChatRoutes(app, &db, &auth, &groups, &chat, &queue);
         addAdminRoutes(app, &db, &admin, &chat, &queue);
     }
 
 public:
-    Server(Database& database) : db(database), auth(database), groups(database), expenses(database, groups), settlement(database, groups, expenses), chat(database, groups), admin(database, "config/keys.txt")
+    Server(Database& database) : db(database), auth(database), groups(database), expenses(database, groups), settlement(database, groups, expenses), hangouts(database, groups, expenses), chat(database, groups), admin(database, "config/keys.txt")
     {
     }
 

@@ -4,6 +4,7 @@
 #include "services/GroupService.h"
 #include "services/ExpenseService.h"
 #include "services/SettlementService.h"
+#include "services/HangoutService.h"
 #include "services/ChatService.h"
 #include "services/AdminService.h"
 
@@ -300,6 +301,42 @@ void testAdmin()
     Database again("test_data/");
     again.load();
     check(again.config.nudgeLimit==2, "setting is there after a restart");
+    filesystem::remove_all("test_data");
+    cout<<endl;
+}
+
+void testHangouts()
+{
+    cout<<"hangouts"<<endl;
+    filesystem::remove_all("test_data");
+    filesystem::create_directory("test_data");
+    Database db("test_data/");
+    db.load();
+    GroupService groups(db);
+    groups.create("hostel", 1);
+    groups.join(groups.getGroup(1)->inviteCode, 2);
+    groups.join(groups.getGroup(1)->inviteCode, 3);
+    ExpenseService expenses(db, groups);
+    SettlementService settlement(db, groups, expenses);
+    HangoutService hangouts(db, groups, expenses);
+
+    check(readDate("2026-02-31")==-1 && readDate("hello")==-1, "wrong dates are refused");
+    hangouts.create(1, 1, 7, readDate("2026-03-10"), "1,2", true);
+    hangouts.create(1, 1, 7, readDate("2026-01-05"), "1,2,3", true);
+    DynamicArray<Hangout> all=hangouts.getTimeline(1, 0, LAST_DATE);
+    check(all.size()==2 && all[0].id==2, "timeline is in order of date");
+    check(hangouts.getTreatTurn(1)==3, "next person's turn to treat");
+
+    hangouts.checkIn(1, 2);
+    check(hangouts.checkIn(1, 3)!="", "only people who came can check in");
+    HangoutService again(db, groups, expenses);
+    check(again.isHome(1, 2) && !again.isHome(1, 1), "reached home is there after a restart");
+
+    Wrapped w=hangouts.getWrapped(1, 1, readDate("2026-01-01"), readDate("2026-12-31"));
+    check(w.hangoutCount==2 && w.favouritePlace==7 && w.mostFrequentFriend==2, "wrapped");
+
+    addTestExpense(expenses, 1, 1, 500, "2");
+    check(settlement.getBalances(1, time(0)-DAY)[0].amount==0, "balances before the expense");
     filesystem::remove_all("test_data");
     cout<<endl;
 }
