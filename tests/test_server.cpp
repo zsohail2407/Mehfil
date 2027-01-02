@@ -5,6 +5,7 @@
 #include "services/ExpenseService.h"
 #include "services/SettlementService.h"
 #include "services/ChatService.h"
+#include "services/AdminService.h"
 
 void testJson()
 {
@@ -274,6 +275,31 @@ void testChat()
     Database again("test_data/");
     again.load();
     check(again.chats.size()==1 && again.chats[0].id==2, "chat is right after a restart");
+    filesystem::remove_all("test_data");
+    cout<<endl;
+}
+
+void testAdmin()
+{
+    cout<<"admin"<<endl;
+    filesystem::remove_all("test_data");
+    filesystem::create_directory("test_data");
+    Database db("test_data/");
+    db.load();
+    AdminService noKey(db, "test_data/keys.txt");
+    check(!noKey.isAdmin(""), "no key file means nobody is admin");
+
+    ofstream file("test_data/keys.txt");
+    file<<"GOOGLE_MAP_ID=abc\nADMIN_KEY=biryani\n";
+    file.close();
+    AdminService admin(db, "test_data/keys.txt");
+    check(admin.isAdmin("biryani") && !admin.isAdmin("pulao"), "admin key");
+
+    check(admin.change("nudgeLimit", "2")=="", "change a setting");
+    check(admin.change("lockMode", "3")!="" && admin.change("lockMode", "abc")!="", "wrong values are refused");
+    Database again("test_data/");
+    again.load();
+    check(again.config.nudgeLimit==2, "setting is there after a restart");
     filesystem::remove_all("test_data");
     cout<<endl;
 }

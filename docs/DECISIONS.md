@@ -63,6 +63,8 @@ See config/README.md.
 
 **Google settings in the admin panel.** Google on or off (to force offline mode), and a daily limit on Google calls so we can't run up a bill.
 
+**Admin key.** The admin key is an ADMIN_KEY line in config/keys.txt, next to the Google keys. That file never goes on GitHub. If there is no ADMIN_KEY, nobody can use the admin routes.
+
 ### 4. Splitting the work
 
 **Git.** We each have our own branch, zoha and zainab, and merge into main through pull requests. See GIT_WORKFLOW.md.
@@ -120,6 +122,5 @@ See config/README.md.
 - **Instructor:** still needs to OK using Google, since the proposal describes our own graph
 - **Deadline:** TASK_ORDER.md still says Sunday 20 December
 - **Google data to our fields:** Google gives a price level (1 to 4) but not a cost in rupees, and gives place types (cafe, bakery, fine dining and so on) instead of our vibes and categories. We need to agree on how those turn into our avgCost, vibe and category, otherwise the budget filter and spending per category won't work.
-- **Admin key:** the admin routes ask for an adminKey, but we haven't said where it's kept. One option is an ADMIN_KEY line in config/keys.txt.
 - **Routes on the map:** straight lines from each friend to the spot are free and easy. Real road routes need one extra Google call per friend (the travel time request doesn't return the route shape), so they cost more and add work to the map.
 - **Storing Google data:** Google's terms limit how long we can keep some place details (place IDs can be kept). The admin refresh helps with this, but it's worth reading the terms before we submit.

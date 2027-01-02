@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <random>
+#include <fstream>
 #include <cstdlib>
 #include "ds/DynamicArray.h"
 using namespace std;
@@ -69,4 +70,18 @@ inline DynamicArray<int> splitIds(const string& text, char separator)
         }
     }
     return ids;
+}
+
+inline string readKey(const string& path, const string& name)
+{
+    ifstream file(path);
+    string line;
+    while(getline(file, line))
+    {
+        if(line.find(name+"=")==0)
+        {
+            return line.substr(name.length()+1);
+        }
+    }
+    return "";
 }

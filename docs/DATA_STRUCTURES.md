@@ -88,7 +88,7 @@ We'll add the time complexity of each structure as we go (P4-6). It'll help for 
 **13. Huffman coding (Zainab)**
 
 - File: src/ds/Huffman.h and .cpp
-- Used for: compressing old chats and expense history into the archive
+- Used for: compressing old chats into the archive
 - Complexity:
 
 **14. Bloom filter (Zoha)**

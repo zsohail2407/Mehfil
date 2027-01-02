@@ -36,6 +36,7 @@ void testSettleUp();
 void testDebtGraph();
 void testNudges();
 void testChat();
+void testAdmin();
 
 int main()
 {
@@ -60,6 +61,7 @@ int main()
     testDebtGraph();
     testNudges();
     testChat();
+    testAdmin();
     cout<<endl<<"Failed checks: "<<failedChecks<<endl;
     if(failedChecks==0)
     {

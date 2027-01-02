@@ -79,7 +79,7 @@ Records are plain structs written straight to the file. Text goes in fixed-size 
 
 Two files work differently:
 
-**events.log** is a text file with one line per action, and lines only ever get added to the end. Each line looks like time|TYPE|userId|groupId|details. The types are EXPENSE_ADD, EXPENSE_EDIT, EXPENSE_UNDO, PAYMENT_ADD, PAYMENT_CONFIRM, CHECKIN, NUDGE, GROUP_JOIN, RATING and HANGOUT_ADD.
+**events.log** is a text file with one line per action, and lines only ever get added to the end. Each line looks like time|TYPE|userId|groupId|details. The types are EXPENSE_ADD, EXPENSE_EDIT, EXPENSE_UNDO, PAYMENT_ADD, PAYMENT_CONFIRM, CHECKIN, NUDGE, GROUP_JOIN, RATING, HANGOUT_ADD, ARCHIVE and CONFIG_CHANGE.
 
 **archive.huf** is a series of blocks. Each block has a kind (chat or expense), a group id, a length and the Huffman-compressed bytes. The compressed part starts with how often each of the 256 byte values appears, so the tree can be rebuilt when we read it back (ZA-13).
 
