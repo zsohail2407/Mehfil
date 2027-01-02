@@ -40,6 +40,7 @@ void testAdmin();
 void testSkipList();
 void testCategoryTree();
 void testHangouts();
+void testDemoData();
 
 int main()
 {
@@ -68,6 +69,7 @@ int main()
     testSkipList();
     testCategoryTree();
     testHangouts();
+    testDemoData();
     cout<<endl<<"Failed checks: "<<failedChecks<<endl;
     if(failedChecks==0)
     {

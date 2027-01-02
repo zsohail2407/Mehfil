@@ -32,7 +32,7 @@ public:
         {
             return "Password must be at least 6 characters";
         }
-        if(homeArea<=0)
+        if(homeArea<0)
         {
             return "Please pick your home area";
         }

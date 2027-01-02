@@ -7,6 +7,7 @@
 #include "services/HangoutService.h"
 #include "services/ChatService.h"
 #include "services/AdminService.h"
+#include "storage/DemoData.h"
 
 void testJson()
 {
@@ -337,6 +338,28 @@ void testHangouts()
 
     addTestExpense(expenses, 1, 1, 500, "2");
     check(settlement.getBalances(1, time(0)-DAY)[0].amount==0, "balances before the expense");
+    filesystem::remove_all("test_data");
+    cout<<endl;
+}
+
+void testDemoData()
+{
+    cout<<"demo data"<<endl;
+    filesystem::remove_all("test_data");
+    filesystem::create_directory("test_data");
+    Database db("test_data/");
+    db.load();
+    DemoData demo(db);
+    demo.load("seed/");
+
+    Database again("test_data/");
+    again.load();
+    GroupService groups(again);
+    ExpenseService expenses(again, groups);
+    SettlementService settlement(again, groups, expenses);
+    check(again.users.size()==5 && again.groups.size()==3, "users and groups");
+    check(again.hangouts.size()==4 && again.expenses.size()==12 && again.payments.size()==2, "hangouts, bills and payments");
+    check(settlement.getCycles(3).size()==1, "debt cycle for the demo");
     filesystem::remove_all("test_data");
     cout<<endl;
 }

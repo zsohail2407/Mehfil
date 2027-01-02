@@ -20,7 +20,11 @@ inline void addAuthRoutes(httplib::Server& app, Database* db, AuthService* auth,
         }
         string username=req.get_param_value("username");
         string password=req.get_param_value("password");
-        int homeArea=atoi(req.get_param_value("homeArea").c_str());
+        int homeArea=-1;
+        if(req.get_param_value("homeArea")!="")
+        {
+            homeArea=atoi(req.get_param_value("homeArea").c_str());
+        }
         string error=auth->signup(username, password, homeArea);
         if(error!="")
         {

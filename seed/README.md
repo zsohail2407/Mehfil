@@ -30,3 +30,11 @@ Accounts for the demo (P4-1), so we don't have to sign everyone up by hand.
 - `username`, `password`: the password is plain text here, and it gets hashed when it's loaded
 - `homeArea`: area id
 - `groupName`: users with the same group name end up in the same group
+
+A user can be on more than one line, once for each group they are in.
+
+## demo_chats.txt
+
+Old messages for the first group, one per line like `date|username|message`, oldest first. Anything older than 30 days gets archived when the server starts, which is how we show Huffman in the demo.
+
+The demo bills, hangouts and payments are in `src/storage/DemoData.h`.
