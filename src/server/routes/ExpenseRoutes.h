@@ -5,6 +5,7 @@
 #include <string>
 #include "server/routes/RouteHelpers.h"
 #include "services/AuthService.h"
+#include "services/RequestQueue.h"
 #include "services/ExpenseService.h"
 #include "services/GroupService.h"
 using namespace std;
@@ -55,11 +56,11 @@ inline string readExpense(const httplib::Request& req, ExpenseService* expenses,
     return "The mode must be equal or items";
 }
 
-inline void addExpenseRoutes(httplib::Server& app, Database* db, AuthService* auth, GroupService* groups, ExpenseService* expenses, mutex* m)
+inline void addExpenseRoutes(httplib::Server& app, Database* db, AuthService* auth, GroupService* groups, ExpenseService* expenses, RequestQueue* queue)
 {
-    app.Get("/api/groups/:id/expenses", [db, auth, groups, expenses, m](const httplib::Request& req, httplib::Response& res)
+    app.Get("/api/groups/:id/expenses", [db, auth, groups, expenses, queue](const httplib::Request& req, httplib::Response& res)
     {
-        lock_guard<mutex> lock(*m);
+        lock_guard<RequestQueue> lock(*queue);
         User* u=checkLogin(db, auth, false, req, res);
         if(u==nullptr)
         {
@@ -84,9 +85,9 @@ inline void addExpenseRoutes(httplib::Server& app, Database* db, AuthService* au
         sendOk(res, "\"expenses\":["+list+"]");
     });
 
-    app.Post("/api/groups/:id/expenses", [db, auth, groups, expenses, m](const httplib::Request& req, httplib::Response& res)
+    app.Post("/api/groups/:id/expenses", [db, auth, groups, expenses, queue](const httplib::Request& req, httplib::Response& res)
     {
-        lock_guard<mutex> lock(*m);
+        lock_guard<RequestQueue> lock(*queue);
         User* u=checkLogin(db, auth, true, req, res);
         if(u==nullptr)
         {
@@ -118,9 +119,9 @@ inline void addExpenseRoutes(httplib::Server& app, Database* db, AuthService* au
         sendOk(res, "\"id\":"+to_string(e.id));
     });
 
-    app.Put("/api/expenses/:id", [db, auth, groups, expenses, m](const httplib::Request& req, httplib::Response& res)
+    app.Put("/api/expenses/:id", [db, auth, groups, expenses, queue](const httplib::Request& req, httplib::Response& res)
     {
-        lock_guard<mutex> lock(*m);
+        lock_guard<RequestQueue> lock(*queue);
         User* u=checkLogin(db, auth, true, req, res);
         if(u==nullptr)
         {
@@ -149,9 +150,9 @@ inline void addExpenseRoutes(httplib::Server& app, Database* db, AuthService* au
         sendOk(res, "\"id\":"+to_string(e.id));
     });
 
-    app.Get("/api/expenses/:id/history", [db, auth, groups, expenses, m](const httplib::Request& req, httplib::Response& res)
+    app.Get("/api/expenses/:id/history", [db, auth, groups, expenses, queue](const httplib::Request& req, httplib::Response& res)
     {
-        lock_guard<mutex> lock(*m);
+        lock_guard<RequestQueue> lock(*queue);
         User* u=checkLogin(db, auth, false, req, res);
         if(u==nullptr)
         {
@@ -177,9 +178,9 @@ inline void addExpenseRoutes(httplib::Server& app, Database* db, AuthService* au
         sendOk(res, "\"versions\":["+list+"]");
     });
 
-    app.Post("/api/expenses/undo", [db, auth, expenses, m](const httplib::Request& req, httplib::Response& res)
+    app.Post("/api/expenses/undo", [db, auth, expenses, queue](const httplib::Request& req, httplib::Response& res)
     {
-        lock_guard<mutex> lock(*m);
+        lock_guard<RequestQueue> lock(*queue);
         User* u=checkLogin(db, auth, true, req, res);
         if(u==nullptr)
         {

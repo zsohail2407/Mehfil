@@ -5,14 +5,15 @@
 #include <string>
 #include "server/routes/RouteHelpers.h"
 #include "services/AuthService.h"
+#include "services/RequestQueue.h"
 #include "services/GroupService.h"
 using namespace std;
 
-inline void addAuthRoutes(httplib::Server& app, Database* db, AuthService* auth, GroupService* groups, mutex* m)
+inline void addAuthRoutes(httplib::Server& app, Database* db, AuthService* auth, GroupService* groups, RequestQueue* queue)
 {
-    app.Post("/api/auth/signup", [db, auth, m](const httplib::Request& req, httplib::Response& res)
+    app.Post("/api/auth/signup", [db, auth, queue](const httplib::Request& req, httplib::Response& res)
     {
-        lock_guard<mutex> lock(*m);
+        lock_guard<RequestQueue> lock(*queue);
         if(isLocked(db->config, true, res))
         {
             return;
@@ -29,9 +30,9 @@ inline void addAuthRoutes(httplib::Server& app, Database* db, AuthService* auth,
         sendOk(res, "\"id\":"+to_string(db->users.size()));
     });
 
-    app.Post("/api/auth/login", [db, auth, m](const httplib::Request& req, httplib::Response& res)
+    app.Post("/api/auth/login", [db, auth, queue](const httplib::Request& req, httplib::Response& res)
     {
-        lock_guard<mutex> lock(*m);
+        lock_guard<RequestQueue> lock(*queue);
         if(isLocked(db->config, false, res))
         {
             return;
@@ -46,16 +47,16 @@ inline void addAuthRoutes(httplib::Server& app, Database* db, AuthService* auth,
         sendOk(res, "\"token\":"+jsonText(token)+",\"user\":"+userJson(*u));
     });
 
-    app.Post("/api/auth/logout", [auth, m](const httplib::Request& req, httplib::Response& res)
+    app.Post("/api/auth/logout", [auth, queue](const httplib::Request& req, httplib::Response& res)
     {
-        lock_guard<mutex> lock(*m);
+        lock_guard<RequestQueue> lock(*queue);
         auth->logout(req.get_header_value("X-Session"));
         sendOk(res, "");
     });
 
-    app.Get("/api/me", [db, auth, groups, m](const httplib::Request& req, httplib::Response& res)
+    app.Get("/api/me", [db, auth, groups, queue](const httplib::Request& req, httplib::Response& res)
     {
-        lock_guard<mutex> lock(*m);
+        lock_guard<RequestQueue> lock(*queue);
         User* u=checkLogin(db, auth, false, req, res);
         if(u==nullptr)
         {

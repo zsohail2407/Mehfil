@@ -148,6 +148,7 @@ public:
         *found=g;
         addToUser(userId, g.id);
         db.log.add("GROUP_JOIN", userId, g.id, "joined");
+        db.updates.changed(g.id);
         return "";
     }
 
@@ -176,6 +177,7 @@ public:
         *getGroup(groupId)=g;
         DynamicArray<int>* list=userGroups.find(userId);
         list->removeAt(list->indexOf(groupId));
+        db.updates.changed(groupId);
         return "";
     }
 };

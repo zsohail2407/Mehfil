@@ -111,6 +111,7 @@ private:
         }
         db.expenses.pushBack(e);
         addToMemory(e);
+        db.updates.changed(e.groupId);
         return "";
     }
 

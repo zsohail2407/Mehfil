@@ -216,3 +216,30 @@ void testDebtGraph()
     filesystem::remove_all("test_data");
     cout<<endl;
 }
+
+void testNudges()
+{
+    cout<<"nudges and updates"<<endl;
+    filesystem::remove_all("test_data");
+    filesystem::create_directory("test_data");
+    Database db("test_data/");
+    db.load();
+    GroupService groups(db);
+    groups.create("hostel", 1);
+    groups.join(groups.getGroup(1)->inviteCode, 2);
+    ExpenseService expenses(db, groups);
+    SettlementService settlement(db, groups, expenses);
+
+    long long version=db.updates.getVersion(1);
+    check(settlement.nudge(1, 2)!="", "cannot nudge someone who owes nothing");
+    addTestExpense(expenses, 1, 1, 500, "2");
+    check(db.updates.getVersion(1)==version+1, "new expense changes the version");
+    for(int i=0;i<5;i++)
+    {
+        settlement.nudge(1, 2);
+    }
+    check(settlement.getNudgesLeft(1)==0 && settlement.getHoursToWait(1)==24, "5 nudges then wait 24 hours");
+    check(settlement.getNudges(2).size()==5, "the other person sees them");
+    filesystem::remove_all("test_data");
+    cout<<endl;
+}

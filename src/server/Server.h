@@ -1,9 +1,9 @@
 #pragma once
 #include "httplib.h"
 #include <iostream>
-#include <mutex>
 #include "storage/Database.h"
 #include "services/AuthService.h"
+#include "services/RequestQueue.h"
 #include "services/GroupService.h"
 #include "services/ExpenseService.h"
 #include "services/SettlementService.h"
@@ -21,15 +21,15 @@ private:
     GroupService groups;
     ExpenseService expenses;
     SettlementService settlement;
-    mutex m;
+    RequestQueue queue;
     httplib::Server app;
 
     void addRoutes()
     {
-        addAuthRoutes(app, &db, &auth, &groups, &m);
-        addGroupRoutes(app, &db, &auth, &groups, &settlement, &m);
-        addExpenseRoutes(app, &db, &auth, &groups, &expenses, &m);
-        addSettleRoutes(app, &db, &auth, &groups, &settlement, &m);
+        addAuthRoutes(app, &db, &auth, &groups, &queue);
+        addGroupRoutes(app, &db, &auth, &groups, &settlement, &queue);
+        addExpenseRoutes(app, &db, &auth, &groups, &expenses, &queue);
+        addSettleRoutes(app, &db, &auth, &groups, &settlement, &queue);
     }
 
 public:

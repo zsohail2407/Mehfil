@@ -5,15 +5,16 @@
 #include <string>
 #include "server/routes/RouteHelpers.h"
 #include "services/AuthService.h"
+#include "services/RequestQueue.h"
 #include "services/GroupService.h"
 #include "services/SettlementService.h"
 using namespace std;
 
-inline void addSettleRoutes(httplib::Server& app, Database* db, AuthService* auth, GroupService* groups, SettlementService* settlement, mutex* m)
+inline void addSettleRoutes(httplib::Server& app, Database* db, AuthService* auth, GroupService* groups, SettlementService* settlement, RequestQueue* queue)
 {
-    app.Get("/api/groups/:id/balances", [db, auth, groups, settlement, m](const httplib::Request& req, httplib::Response& res)
+    app.Get("/api/groups/:id/balances", [db, auth, groups, settlement, queue](const httplib::Request& req, httplib::Response& res)
     {
-        lock_guard<mutex> lock(*m);
+        lock_guard<RequestQueue> lock(*queue);
         User* u=checkLogin(db, auth, false, req, res);
         if(u==nullptr)
         {
@@ -38,9 +39,9 @@ inline void addSettleRoutes(httplib::Server& app, Database* db, AuthService* aut
         sendOk(res, "\"balances\":["+list+"]");
     });
 
-    app.Get("/api/groups/:id/settle", [db, auth, groups, settlement, m](const httplib::Request& req, httplib::Response& res)
+    app.Get("/api/groups/:id/settle", [db, auth, groups, settlement, queue](const httplib::Request& req, httplib::Response& res)
     {
-        lock_guard<mutex> lock(*m);
+        lock_guard<RequestQueue> lock(*queue);
         User* u=checkLogin(db, auth, false, req, res);
         if(u==nullptr)
         {
@@ -85,9 +86,9 @@ inline void addSettleRoutes(httplib::Server& app, Database* db, AuthService* aut
         sendOk(res, "\"transfers\":["+list+"],\"cycles\":["+cycles+"]");
     });
 
-    app.Post("/api/payments", [db, auth, settlement, m](const httplib::Request& req, httplib::Response& res)
+    app.Post("/api/payments", [db, auth, settlement, queue](const httplib::Request& req, httplib::Response& res)
     {
-        lock_guard<mutex> lock(*m);
+        lock_guard<RequestQueue> lock(*queue);
         User* u=checkLogin(db, auth, true, req, res);
         if(u==nullptr)
         {
@@ -105,9 +106,9 @@ inline void addSettleRoutes(httplib::Server& app, Database* db, AuthService* aut
         sendOk(res, "\"id\":"+to_string(db->payments.size()));
     });
 
-    app.Post("/api/payments/:id/confirm", [db, auth, settlement, m](const httplib::Request& req, httplib::Response& res)
+    app.Post("/api/payments/:id/confirm", [db, auth, settlement, queue](const httplib::Request& req, httplib::Response& res)
     {
-        lock_guard<mutex> lock(*m);
+        lock_guard<RequestQueue> lock(*queue);
         User* u=checkLogin(db, auth, true, req, res);
         if(u==nullptr)
         {
@@ -123,9 +124,9 @@ inline void addSettleRoutes(httplib::Server& app, Database* db, AuthService* aut
         sendOk(res, "");
     });
 
-    app.Get("/api/me/payments", [db, auth, settlement, m](const httplib::Request& req, httplib::Response& res)
+    app.Get("/api/me/payments", [db, auth, settlement, queue](const httplib::Request& req, httplib::Response& res)
     {
-        lock_guard<mutex> lock(*m);
+        lock_guard<RequestQueue> lock(*queue);
         User* u=checkLogin(db, auth, false, req, res);
         if(u==nullptr)
         {
@@ -147,9 +148,9 @@ inline void addSettleRoutes(httplib::Server& app, Database* db, AuthService* aut
         sendOk(res, "\"payments\":["+list+"]");
     });
 
-    app.Get("/api/me/settle", [db, auth, settlement, m](const httplib::Request& req, httplib::Response& res)
+    app.Get("/api/me/settle", [db, auth, settlement, queue](const httplib::Request& req, httplib::Response& res)
     {
-        lock_guard<mutex> lock(*m);
+        lock_guard<RequestQueue> lock(*queue);
         User* u=checkLogin(db, auth, false, req, res);
         if(u==nullptr)
         {
@@ -173,5 +174,51 @@ inline void addSettleRoutes(httplib::Server& app, Database* db, AuthService* aut
             list+=",\"amount\":"+to_string(all[i].amount)+"}";
         }
         sendOk(res, "\"debts\":["+list+"]");
+    });
+
+    app.Post("/api/nudge", [db, auth, settlement, queue](const httplib::Request& req, httplib::Response& res)
+    {
+        lock_guard<RequestQueue> lock(*queue);
+        User* u=checkLogin(db, auth, true, req, res);
+        if(u==nullptr)
+        {
+            return;
+        }
+        if(settlement->getNudgesLeft(u->id)==0)
+        {
+            string hours=to_string(settlement->getHoursToWait(u->id));
+            sendError(res, 429, "You have used all your nudges, try again in "+hours+" hours");
+            return;
+        }
+        string error=settlement->nudge(u->id, atoi(req.get_param_value("toUser").c_str()));
+        if(error!="")
+        {
+            sendError(res, 400, error);
+            return;
+        }
+        sendOk(res, "\"remaining\":"+to_string(settlement->getNudgesLeft(u->id)));
+    });
+
+    app.Get("/api/me/nudges", [db, auth, settlement, queue](const httplib::Request& req, httplib::Response& res)
+    {
+        lock_guard<RequestQueue> lock(*queue);
+        User* u=checkLogin(db, auth, false, req, res);
+        if(u==nullptr)
+        {
+            return;
+        }
+        DynamicArray<Nudge> all=settlement->getNudges(u->id);
+        string list;
+        for(int i=0;i<all.size();i++)
+        {
+            if(i>0)
+            {
+                list+=",";
+            }
+            list+="{\"fromUser\":"+to_string(all[i].fromUser);
+            list+=",\"username\":"+jsonText(db->users[all[i].fromUser-1].username);
+            list+=",\"time\":"+to_string(all[i].time)+"}";
+        }
+        sendOk(res, "\"nudges\":["+list+"]");
     });
 }

@@ -3,11 +3,20 @@
 #include <string>
 #include "algo/DebtGraph.h"
 #include "algo/SettleUp.h"
+#include "ds/CircularQueue.h"
 #include "ds/DynamicArray.h"
+#include "ds/HashTable.h"
 #include "services/ExpenseService.h"
 #include "services/GroupService.h"
 #include "storage/Database.h"
 using namespace std;
+
+struct Nudge
+{
+    int fromUser;
+    int toUser;
+    long long time;
+};
 
 class SettlementService
 {
@@ -16,6 +25,20 @@ private:
     GroupService& groups;
     ExpenseService& expenses;
     SettleUp settleUp;
+    HashTable<int, CircularQueue<long long>> nudgeTimes;
+    DynamicArray<Nudge> nudges;
+
+    void updateBoth(int user1, int user2)
+    {
+        DynamicArray<int> ids=groups.getUserGroups(user1);
+        for(int i=0;i<ids.size();i++)
+        {
+            if(groups.isMember(ids[i], user2))
+            {
+                db.updates.changed(ids[i]);
+            }
+        }
+    }
 
     void addBalance(DynamicArray<Balance>& list, int userId, long long amount)
     {
@@ -257,6 +280,7 @@ public:
         if(error=="")
         {
             db.log.add("PAYMENT_ADD", fromUser, groupId, to_string(amount));
+            updateBoth(fromUser, toUser);
         }
         return error;
     }
@@ -287,6 +311,7 @@ public:
         }
         db.payments[paymentId-1]=p;
         db.log.add("PAYMENT_CONFIRM", userId, p.groupId, to_string(p.amount));
+        updateBoth(p.fromUser, p.toUser);
         return "";
     }
 
@@ -298,6 +323,81 @@ public:
             if(db.payments[i].toUser==userId && !db.payments[i].confirmed)
             {
                 list.pushBack(db.payments[i]);
+            }
+        }
+        return list;
+    }
+
+    int getNudgesLeft(int userId)
+    {
+        CircularQueue<long long>* times=nudgeTimes.find(userId);
+        if(times==nullptr)
+        {
+            return db.config.nudgeLimit;
+        }
+        while(!times->isEmpty() && time(0)-*times->peek()>=db.config.nudgeHours*3600)
+        {
+            times->dequeue();
+        }
+        int left=db.config.nudgeLimit-times->size();
+        if(left<0)
+        {
+            left=0;
+        }
+        return left;
+    }
+
+    int getHoursToWait(int userId)
+    {
+        CircularQueue<long long>* times=nudgeTimes.find(userId);
+        if(times==nullptr || times->isEmpty())
+        {
+            return db.config.nudgeHours;
+        }
+        long long seconds=*times->peek()+db.config.nudgeHours*3600-time(0);
+        return (int)((seconds+3599)/3600);
+    }
+
+    string nudge(int fromUser, int toUser)
+    {
+        bool owesMe=false;
+        DynamicArray<Transfer> debts=getAllDebts(fromUser);
+        for(int i=0;i<debts.size();i++)
+        {
+            if(debts[i].from==toUser && debts[i].to==fromUser)
+            {
+                owesMe=true;
+            }
+        }
+        if(!owesMe)
+        {
+            return "This person does not owe you anything";
+        }
+
+        if(!nudgeTimes.contains(fromUser))
+        {
+            CircularQueue<long long> empty;
+            nudgeTimes.insert(fromUser, empty);
+        }
+        nudgeTimes.find(fromUser)->enqueue(time(0));
+        Nudge n;
+        n.fromUser=fromUser;
+        n.toUser=toUser;
+        n.time=time(0);
+        nudges.pushBack(n);
+        db.log.add("NUDGE", fromUser, 0, "to "+to_string(toUser));
+        updateBoth(fromUser, toUser);
+        return "";
+    }
+
+    DynamicArray<Nudge> getNudges(int userId)
+    {
+        DynamicArray<Nudge> list;
+        for(int i=0;i<nudges.size();i++)
+        {
+            if(nudges[i].toUser==userId && time(0)-nudges[i].time<db.config.nudgeHours*3600)
+            {
+                list.pushBack(nudges[i]);
             }
         }
         return list;
