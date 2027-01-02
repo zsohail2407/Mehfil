@@ -63,7 +63,26 @@ inline void addSettleRoutes(httplib::Server& app, Database* db, AuthService* aut
             list+="{\"from\":"+to_string(all[i].from)+",\"to\":"+to_string(all[i].to);
             list+=",\"amount\":"+to_string(all[i].amount)+"}";
         }
-        sendOk(res, "\"transfers\":["+list+"]");
+        DynamicArray<Cycle> found=settlement->getCycles(groupId);
+        string cycles;
+        for(int i=0;i<found.size();i++)
+        {
+            if(i>0)
+            {
+                cycles+=",";
+            }
+            string ids;
+            for(int j=0;j<found[i].users.size();j++)
+            {
+                if(j>0)
+                {
+                    ids+=",";
+                }
+                ids+=to_string(found[i].users[j]);
+            }
+            cycles+="{\"users\":["+ids+"],\"amount\":"+to_string(found[i].amount)+"}";
+        }
+        sendOk(res, "\"transfers\":["+list+"],\"cycles\":["+cycles+"]");
     });
 
     app.Post("/api/payments", [db, auth, settlement, m](const httplib::Request& req, httplib::Response& res)
@@ -126,5 +145,33 @@ inline void addSettleRoutes(httplib::Server& app, Database* db, AuthService* aut
             list+=",\"time\":"+to_string(all[i].time)+"}";
         }
         sendOk(res, "\"payments\":["+list+"]");
+    });
+
+    app.Get("/api/me/settle", [db, auth, settlement, m](const httplib::Request& req, httplib::Response& res)
+    {
+        lock_guard<mutex> lock(*m);
+        User* u=checkLogin(db, auth, false, req, res);
+        if(u==nullptr)
+        {
+            return;
+        }
+        DynamicArray<Transfer> all=settlement->getAllDebts(u->id);
+        string list;
+        for(int i=0;i<all.size();i++)
+        {
+            int friendId=all[i].to;
+            if(friendId==u->id)
+            {
+                friendId=all[i].from;
+            }
+            if(i>0)
+            {
+                list+=",";
+            }
+            list+="{\"from\":"+to_string(all[i].from)+",\"to\":"+to_string(all[i].to);
+            list+=",\"username\":"+jsonText(db->users[friendId-1].username);
+            list+=",\"amount\":"+to_string(all[i].amount)+"}";
+        }
+        sendOk(res, "\"debts\":["+list+"]");
     });
 }

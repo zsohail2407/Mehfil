@@ -172,3 +172,47 @@ void testSettleUp()
     filesystem::remove_all("test_data");
     cout<<endl;
 }
+
+void addTestExpense(ExpenseService& expenses, int groupId, int payer, int total, string present)
+{
+    Expense e={};
+    e.groupId=groupId;
+    e.payerId=payer;
+    string("test").copy(e.description, 59);
+    expenses.splitEqual(e, total, present);
+    expenses.add(e);
+}
+
+void testDebtGraph()
+{
+    cout<<"debt cycles and groups"<<endl;
+    DebtGraph debts;
+    debts.addDebt(1, 2, 500);
+    debts.addDebt(2, 3, 300);
+    debts.addDebt(3, 1, 400);
+    DynamicArray<Cycle> cycles=debts.cancelCycles();
+    check(cycles.size()==1 && cycles[0].amount==300, "cycle is cancelled");
+    check(debts.getUserDebts(1).size()==2 && debts.getUserDebts(2).size()==1, "smaller debts are left");
+
+    filesystem::remove_all("test_data");
+    filesystem::create_directory("test_data");
+    Database db("test_data/");
+    db.load();
+    GroupService groups(db);
+    groups.create("hostel", 1);
+    groups.create("uni", 1);
+    groups.join(groups.getGroup(1)->inviteCode, 2);
+    groups.join(groups.getGroup(2)->inviteCode, 2);
+    ExpenseService expenses(db, groups);
+    SettlementService settlement(db, groups, expenses);
+    addTestExpense(expenses, 1, 1, 500, "2");
+    addTestExpense(expenses, 2, 2, 200, "1");
+
+    DynamicArray<Transfer> all=settlement.getAllDebts(2);
+    check(all.size()==1 && all[0].amount==300, "2 groups become 1 payment");
+    settlement.pay(2, 1, -1, 300);
+    settlement.confirm(1, 1);
+    check(settlement.getBalance(1, 2)==0 && settlement.getBalance(2, 2)==0, "paying once clears both groups");
+    filesystem::remove_all("test_data");
+    cout<<endl;
+}

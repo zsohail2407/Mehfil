@@ -1,6 +1,7 @@
 #pragma once
 #include <ctime>
 #include <string>
+#include "algo/DebtGraph.h"
 #include "algo/SettleUp.h"
 #include "ds/DynamicArray.h"
 #include "services/ExpenseService.h"
@@ -30,6 +31,109 @@ private:
         b.userId=userId;
         b.amount=amount;
         list.pushBack(b);
+    }
+
+    DebtGraph makeDebts(int groupId)
+    {
+        DebtGraph debts;
+        DynamicArray<Expense> all=expenses.getGroupExpenses(groupId);
+        for(int i=0;i<all.size();i++)
+        {
+            for(int j=0;j<all[i].shareCount;j++)
+            {
+                debts.addDebt(all[i].shareUsers[j], all[i].payerId, all[i].shares[j]);
+            }
+        }
+        for(int i=0;i<db.payments.size();i++)
+        {
+            Payment& p=db.payments[i];
+            if(p.groupId==groupId && p.confirmed)
+            {
+                debts.addDebt(p.toUser, p.fromUser, p.amount);
+            }
+        }
+        return debts;
+    }
+
+    string savePayment(int fromUser, int toUser, int groupId, int amount, bool confirmed)
+    {
+        Payment p={};
+        p.id=db.payments.size()+1;
+        p.fromUser=fromUser;
+        p.toUser=toUser;
+        p.groupId=groupId;
+        p.amount=amount;
+        p.time=time(0);
+        p.confirmed=confirmed;
+        if(!db.paymentFile.add(p))
+        {
+            return "Could not save the payment";
+        }
+        db.payments.pushBack(p);
+        return "";
+    }
+
+    string payAllGroups(int fromUser, int toUser, int amount)
+    {
+        int firstGroup=0;
+        long long left=amount;
+        DynamicArray<Transfer> mine;
+        DynamicArray<int> mineGroups;
+        DynamicArray<int> ids=groups.getUserGroups(fromUser);
+        for(int i=0;i<ids.size();i++)
+        {
+            if(!groups.isMember(ids[i], toUser))
+            {
+                continue;
+            }
+            if(firstGroup==0)
+            {
+                firstGroup=ids[i];
+            }
+            DynamicArray<Transfer> transfers=getTransfers(ids[i]);
+            for(int j=0;j<transfers.size();j++)
+            {
+                Transfer t=transfers[j];
+                if(t.from==fromUser && t.to==toUser)
+                {
+                    mine.pushBack(t);
+                    mineGroups.pushBack(ids[i]);
+                }
+                if(t.from==toUser && t.to==fromUser)
+                {
+                    string error=savePayment(toUser, fromUser, ids[i], (int)t.amount, true);
+                    if(error!="")
+                    {
+                        return error;
+                    }
+                    left+=t.amount;
+                }
+            }
+        }
+        if(firstGroup==0)
+        {
+            return "You are not in a group together anymore";
+        }
+
+        for(int i=0;i<mine.size() && left>0;i++)
+        {
+            long long part=mine[i].amount;
+            if(left<part)
+            {
+                part=left;
+            }
+            string error=savePayment(fromUser, toUser, mineGroups[i], (int)part, true);
+            if(error!="")
+            {
+                return error;
+            }
+            left-=part;
+        }
+        if(left>0)
+        {
+            return savePayment(fromUser, toUser, firstGroup, (int)left, true);
+        }
+        return "";
     }
 
 public:
@@ -81,24 +185,65 @@ public:
         return 0;
     }
 
+    DynamicArray<Cycle> getCycles(int groupId)
+    {
+        return makeDebts(groupId).cancelCycles();
+    }
+
     DynamicArray<Transfer> getTransfers(int groupId)
     {
-        return settleUp.settle(getBalances(groupId));
+        DebtGraph debts=makeDebts(groupId);
+        debts.cancelCycles();
+        return settleUp.settle(debts.getBalances());
+    }
+
+    DynamicArray<Transfer> getAllDebts(int userId)
+    {
+        DebtGraph all;
+        DynamicArray<int> ids=groups.getUserGroups(userId);
+        for(int i=0;i<ids.size();i++)
+        {
+            DynamicArray<Transfer> transfers=getTransfers(ids[i]);
+            for(int j=0;j<transfers.size();j++)
+            {
+                all.addDebt(transfers[j].from, transfers[j].to, transfers[j].amount);
+            }
+        }
+        return all.getUserDebts(userId);
     }
 
     string pay(int fromUser, int toUser, int groupId, int amount)
     {
-        if(!groups.isMember(groupId, fromUser) || !groups.isMember(groupId, toUser))
+        if(groupId==-1)
         {
-            return "You must both be in this group";
+            long long owed=0;
+            DynamicArray<Transfer> debts=getAllDebts(fromUser);
+            for(int i=0;i<debts.size();i++)
+            {
+                if(debts[i].from==fromUser && debts[i].to==toUser)
+                {
+                    owed=debts[i].amount;
+                }
+            }
+            if(amount<1 || amount>owed)
+            {
+                return "You do not owe this much";
+            }
         }
-        if(amount<1 || amount>-getBalance(groupId, fromUser))
+        else
         {
-            return "You do not owe this much";
-        }
-        if(amount>getBalance(groupId, toUser))
-        {
-            return "This person is not owed this much";
+            if(!groups.isMember(groupId, fromUser) || !groups.isMember(groupId, toUser))
+            {
+                return "You must both be in this group";
+            }
+            if(amount<1 || amount>-getBalance(groupId, fromUser))
+            {
+                return "You do not owe this much";
+            }
+            if(amount>getBalance(groupId, toUser))
+            {
+                return "This person is not owed this much";
+            }
         }
         for(int i=0;i<db.payments.size();i++)
         {
@@ -108,21 +253,12 @@ public:
                 return "Your last payment to this person is not confirmed yet";
             }
         }
-
-        Payment p={};
-        p.id=db.payments.size()+1;
-        p.fromUser=fromUser;
-        p.toUser=toUser;
-        p.groupId=groupId;
-        p.amount=amount;
-        p.time=time(0);
-        if(!db.paymentFile.add(p))
+        string error=savePayment(fromUser, toUser, groupId, amount, false);
+        if(error=="")
         {
-            return "Could not save the payment";
+            db.log.add("PAYMENT_ADD", fromUser, groupId, to_string(amount));
         }
-        db.payments.pushBack(p);
-        db.log.add("PAYMENT_ADD", fromUser, groupId, to_string(amount));
-        return "";
+        return error;
     }
 
     string confirm(int paymentId, int userId)
@@ -135,6 +271,14 @@ public:
         if(p.confirmed)
         {
             return "This payment is already confirmed";
+        }
+        if(p.groupId==-1)
+        {
+            string error=payAllGroups(p.fromUser, p.toUser, p.amount);
+            if(error!="")
+            {
+                return error;
+            }
         }
         p.confirmed=true;
         if(!db.paymentFile.update(paymentId-1, p))

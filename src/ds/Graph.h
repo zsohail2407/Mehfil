@@ -23,6 +23,30 @@ private:
             throw runtime_error("This vertex does not exist");
         }
     }
+    bool dfs(int v, DynamicArray<int>& state, DynamicArray<int>& path) const
+    {
+        state[v]=1;
+        path.pushBack(v);
+        for(int i=0;i<adj[v].size();i++)
+        {
+            int next=adj[v][i].to;
+            if(state[next]==1)
+            {
+                while(path[0]!=next)
+                {
+                    path.removeAt(0);
+                }
+                return true;
+            }
+            if(state[next]==0 && dfs(next,state,path))
+            {
+                return true;
+            }
+        }
+        state[v]=2;
+        path.popBack();
+        return false;
+    }
 public:
     Graph()
     {
@@ -97,6 +121,23 @@ public:
             }
         }
         return hops;
+    }
+    DynamicArray<int> findCycle() const
+    {
+        DynamicArray<int> state;
+        for(int i=0;i<adj.size();i++)
+        {
+            state.pushBack(0);
+        }
+        DynamicArray<int> path;
+        for(int i=0;i<adj.size();i++)
+        {
+            if(state[i]==0 && dfs(i,state,path))
+            {
+                return path;
+            }
+        }
+        return path;
     }
     DynamicArray<long long> dijkstra(int start) const
     {
